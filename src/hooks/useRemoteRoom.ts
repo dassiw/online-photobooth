@@ -54,7 +54,10 @@ export function useRemoteRoom(options: UseRemoteRoomOptions): UseRemoteRoomResul
 
   const peerRef = useRef<Peer | null>(null);
   const dataConnRef = useRef<DataConnection | null>(null);
-  const mediaConnRef = useRef<MediaConnection | null>(null);
+  const outgoingCallRef = useRef<MediaConnection | null>(null);
+  const incomingCallRef = useRef<MediaConnection | null>(null);
+  const lastSentStreamRef = useRef<MediaStream | null>(null);
+  const activeRemoteStreamRef = useRef<MediaStream | null>(null);
   const demoPartnerRef = useRef<DemoStreamHandle | null>(null);
   const demoCursorTimerRef = useRef<number | null>(null);
   const lastCursorSentRef = useRef<number>(0);
@@ -99,10 +102,16 @@ export function useRemoteRoom(options: UseRemoteRoomOptions): UseRemoteRoomResul
       dataConnRef.current.close();
       dataConnRef.current = null;
     }
-    if (mediaConnRef.current) {
-      mediaConnRef.current.close();
-      mediaConnRef.current = null;
+    if (outgoingCallRef.current) {
+      outgoingCallRef.current.close();
+      outgoingCallRef.current = null;
     }
+    if (incomingCallRef.current) {
+      incomingCallRef.current.close();
+      incomingCallRef.current = null;
+    }
+    lastSentStreamRef.current = null;
+    activeRemoteStreamRef.current = null;
     if (peerRef.current) {
       peerRef.current.destroy();
       peerRef.current = null;
@@ -167,22 +176,54 @@ export function useRemoteRoom(options: UseRemoteRoomOptions): UseRemoteRoomResul
     });
 
     conn.on('close', () => {
+      if (outgoingCallRef.current) {
+        outgoingCallRef.current.close();
+        outgoingCallRef.current = null;
+      }
+      if (incomingCallRef.current) {
+        incomingCallRef.current.close();
+        incomingCallRef.current = null;
+      }
+      lastSentStreamRef.current = null;
+      activeRemoteStreamRef.current = null;
+      setRemoteStream(null);
       setPartner((prev) => ({ ...prev, connected: false, cursor: null }));
       setStatus('waiting');
     });
   }, []);
 
-  const attachMediaConnection = useCallback((call: MediaConnection) => {
-    mediaConnRef.current = call;
+  const attachMediaListeners = useCallback((call: MediaConnection, kind: 'incoming' | 'outgoing') => {
+    if (kind === 'incoming') {
+      incomingCallRef.current = call;
+    } else {
+      outgoingCallRef.current = call;
+    }
+
+    let thisCallStream: MediaStream | null = null;
+
     call.on('stream', (stream) => {
+      thisCallStream = stream;
+      activeRemoteStreamRef.current = stream;
       setRemoteStream(stream);
     });
+
     call.on('close', () => {
-      setRemoteStream(null);
+      if (kind === 'incoming' && incomingCallRef.current === call) {
+        incomingCallRef.current = null;
+      }
+      if (kind === 'outgoing' && outgoingCallRef.current === call) {
+        outgoingCallRef.current = null;
+        lastSentStreamRef.current = null;
+      }
+      // Only clear remoteStream if this closed call was providing the active stream
+      if (thisCallStream && activeRemoteStreamRef.current === thisCallStream) {
+        activeRemoteStreamRef.current = null;
+        setRemoteStream(null);
+      }
     });
   }, []);
 
-  // Re-call partner when localStream becomes ready after room connection
+  // Automatically send/update our local video stream whenever connected & stream changes
   useEffect(() => {
     const peer = peerRef.current;
     const dataConn = dataConnRef.current;
@@ -190,17 +231,25 @@ export function useRemoteRoom(options: UseRemoteRoomOptions): UseRemoteRoomResul
       !peer ||
       !dataConn ||
       !dataConn.open ||
+      !partner.connected ||
       !localStream ||
-      mediaConnRef.current ||
-      partner.isDemo
+      partner.isDemo ||
+      lastSentStreamRef.current === localStream
     ) {
       return;
     }
+
+    if (outgoingCallRef.current) {
+      outgoingCallRef.current.close();
+      outgoingCallRef.current = null;
+    }
+
     const call = peer.call(dataConn.peer, localStream);
     if (call) {
-      attachMediaConnection(call);
+      lastSentStreamRef.current = localStream;
+      attachMediaListeners(call, 'outgoing');
     }
-  }, [localStream, partner.isDemo, attachMediaConnection]);
+  }, [localStream, partner.connected, partner.isDemo, attachMediaListeners]);
 
   // Broadcast updated local name / hybrid group flag when connected
   useEffect(() => {
@@ -232,15 +281,11 @@ export function useRemoteRoom(options: UseRemoteRoomOptions): UseRemoteRoomResul
 
     peer.on('connection', (conn) => {
       attachDataConnection(conn);
-      if (localStreamRef.current) {
-        const call = peer.call(conn.peer, localStreamRef.current);
-        if (call) attachMediaConnection(call);
-      }
     });
 
     peer.on('call', (call) => {
       call.answer(localStreamRef.current ?? undefined);
-      attachMediaConnection(call);
+      attachMediaListeners(call, 'incoming');
     });
 
     peer.on('error', (err) => {
@@ -249,7 +294,7 @@ export function useRemoteRoom(options: UseRemoteRoomOptions): UseRemoteRoomResul
         `Connection issue (${err.type || 'network'}). You can retry or preview with Demo Partner.`,
       );
     });
-  }, [attachDataConnection, attachMediaConnection, cleanupConnections]);
+  }, [attachDataConnection, attachMediaListeners, cleanupConnections]);
 
   const joinRoom = useCallback(
     (rawCode: string) => {
@@ -269,16 +314,11 @@ export function useRemoteRoom(options: UseRemoteRoomOptions): UseRemoteRoomResul
         const hostId = `${PEER_PREFIX}${code}`;
         const conn = peer.connect(hostId, { reliable: true });
         attachDataConnection(conn);
-
-        if (localStreamRef.current) {
-          const call = peer.call(hostId, localStreamRef.current);
-          if (call) attachMediaConnection(call);
-        }
       });
 
       peer.on('call', (call) => {
         call.answer(localStreamRef.current ?? undefined);
-        attachMediaConnection(call);
+        attachMediaListeners(call, 'incoming');
       });
 
       peer.on('error', (err) => {
@@ -288,7 +328,7 @@ export function useRemoteRoom(options: UseRemoteRoomOptions): UseRemoteRoomResul
         );
       });
     },
-    [attachDataConnection, attachMediaConnection, cleanupConnections],
+    [attachDataConnection, attachMediaListeners, cleanupConnections],
   );
 
   const startDemoPartner = useCallback(() => {

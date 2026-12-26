@@ -296,6 +296,7 @@ export const ShootStep: React.FC<ShootStepProps> = ({
                       ref={remoteVideoRef}
                       autoPlay
                       playsInline
+                      muted
                       className="h-full w-full object-cover"
                     />
                   ) : (
