@@ -81,14 +81,33 @@ export interface PartnerState {
 export type RoomMessage =
   | { type: 'hello'; name: string; isGroup: boolean }
   | { type: 'cursor'; x: number; y: number }
+  | { type: 'nav_sync'; inBooth: boolean; step: StepId }
   | {
       type: 'sync_settings';
       layoutId?: FrameLayoutId;
       posePack?: PosePack;
+      slotPoseIds?: string[];
+      canvaTemplateId?: string | null;
+      canvaGrid?: CanvaOverlayGridId;
       isGroup?: boolean;
       name?: string;
     }
+  | { type: 'active_slot'; slotIndex: number }
   | { type: 'pose_change'; slotIndex: number; poseId: string }
   | { type: 'start_countdown'; slotIndex: number; durationSec: number; startAt: number }
   | { type: 'shot_captured'; slotIndex: number; dataUrl: string; poseId: string }
+  | { type: 'sync_pick'; selectedSlotIndices: number[] }
+  | { type: 'sync_style'; style: StripStyleConfig }
+  | { type: 'reset_session'; slotPoseIds: string[] }
+  | {
+      type: 'sync_state';
+      inBooth: boolean;
+      step: StepId;
+      layoutId: FrameLayoutId;
+      posePack: PosePack;
+      slotPoseIds: string[];
+      activeSlot: number;
+      selectedSlotIndices: number[];
+      style: StripStyleConfig;
+    }
   | { type: 'step_change'; step: StepId };

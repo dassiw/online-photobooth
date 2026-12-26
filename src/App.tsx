@@ -40,6 +40,14 @@ const DEFAULT_STYLE: StripStyleConfig = {
   canvaInset: 0.1,
 };
 
+function resolveSlotPoses(ids: string[], fallbackPack: PosePack): PosePrompt[] {
+  const mapped = ids
+    .map((id) => POSE_PROMPTS.find((p) => p.id === id))
+    .filter((p): p is PosePrompt => Boolean(p));
+  if (mapped.length === 6) return mapped;
+  return pickInitialSlotPoses(fallbackPack, 6);
+}
+
 export function App() {
   const [inBooth, setInBooth] = useState(false);
   const [mode, setMode] = useState<BoothMode>('together');
@@ -74,13 +82,87 @@ export function App() {
 
   const camera = useCamera(localName || 'You');
 
+  // Refs for latest state so incoming `hello` can push a full snapshot cleanly
+  const latestStateRef = useRef({
+    inBooth,
+    step,
+    layoutId,
+    posePack,
+    slotPoses,
+    activeSlot,
+    selectedSlotIndices,
+    stripStyle,
+  });
+  latestStateRef.current = {
+    inBooth,
+    step,
+    layoutId,
+    posePack,
+    slotPoses,
+    activeSlot,
+    selectedSlotIndices,
+    stripStyle,
+  };
+
+  const sendMessageRef = useRef<((msg: RoomMessage) => void) | null>(null);
+  const isHostRef = useRef(false);
+
   const handleRoomMessage = useCallback((msg: RoomMessage) => {
-    if (msg.type === 'sync_settings') {
+    if (msg.type === 'hello') {
+      // Host sends a full state snapshot so joining partner immediately syncs
+      if (isHostRef.current && sendMessageRef.current) {
+        const s = latestStateRef.current;
+        sendMessageRef.current({
+          type: 'sync_state',
+          inBooth: s.inBooth,
+          step: s.step,
+          layoutId: s.layoutId,
+          posePack: s.posePack,
+          slotPoseIds: s.slotPoses.map((p) => p.id),
+          activeSlot: s.activeSlot,
+          selectedSlotIndices: s.selectedSlotIndices,
+          style: s.stripStyle,
+        });
+      }
+    } else if (msg.type === 'sync_state') {
+      setInBooth(msg.inBooth);
+      setStep(msg.step);
+      setLayoutId(msg.layoutId);
+      setPosePack(msg.posePack);
+      setSlotPoses(resolveSlotPoses(msg.slotPoseIds, msg.posePack));
+      setActiveSlot(msg.activeSlot);
+      setSelectedSlotIndices(msg.selectedSlotIndices);
+      setStripStyle(msg.style);
+    } else if (msg.type === 'nav_sync') {
+      setInBooth(msg.inBooth);
+      setStep(msg.step);
+    } else if (msg.type === 'step_change') {
+      setInBooth(true);
+      setStep(msg.step);
+    } else if (msg.type === 'sync_settings') {
       if (msg.layoutId) setLayoutId(msg.layoutId);
       if (msg.posePack) {
         setPosePack(msg.posePack);
-        setSlotPoses(pickInitialSlotPoses(msg.posePack, 6));
+        if (msg.slotPoseIds?.length) {
+          setSlotPoses(resolveSlotPoses(msg.slotPoseIds, msg.posePack));
+        } else {
+          setSlotPoses(pickInitialSlotPoses(msg.posePack, 6));
+        }
+      } else if (msg.slotPoseIds?.length) {
+        setSlotPoses(resolveSlotPoses(msg.slotPoseIds, latestStateRef.current.posePack));
       }
+      if (msg.canvaTemplateId !== undefined || msg.canvaGrid !== undefined) {
+        setStripStyle((prev) => ({
+          ...prev,
+          canvaTemplateId:
+            msg.canvaTemplateId !== undefined
+              ? msg.canvaTemplateId
+              : prev.canvaTemplateId,
+          canvaGrid: msg.canvaGrid ?? prev.canvaGrid,
+        }));
+      }
+    } else if (msg.type === 'active_slot') {
+      setActiveSlot(msg.slotIndex);
     } else if (msg.type === 'pose_change') {
       const found = POSE_PROMPTS.find((p) => p.id === msg.poseId);
       if (found) {
@@ -89,13 +171,25 @@ export function App() {
         );
       }
     } else if (msg.type === 'start_countdown') {
+      // Ensure partner is on the Shoot screen when countdown starts
+      setInBooth(true);
+      setStep('shoot');
       setIncomingCountdown({
         slotIndex: msg.slotIndex,
         durationSec: msg.durationSec,
         nonce: Date.now(),
       });
-    } else if (msg.type === 'step_change') {
-      setStep(msg.step);
+    } else if (msg.type === 'sync_pick') {
+      setSelectedSlotIndices(msg.selectedSlotIndices);
+    } else if (msg.type === 'sync_style') {
+      setStripStyle(msg.style);
+    } else if (msg.type === 'reset_session') {
+      setShots([null, null, null, null, null, null]);
+      setSelectedSlotIndices([]);
+      setActiveSlot(0);
+      setSlotPoses(resolveSlotPoses(msg.slotPoseIds, latestStateRef.current.posePack));
+      setStripStyle(DEFAULT_STYLE);
+      setStep('frame');
     }
   }, []);
 
@@ -105,6 +199,29 @@ export function App() {
     localStream: camera.stream,
     onMessage: handleRoomMessage,
   });
+
+  sendMessageRef.current = remote.sendMessage;
+  isHostRef.current = remote.isHost;
+
+  const sendToPartner = useCallback(
+    (msg: RoomMessage) => {
+      if (mode === 'remote' && remote.partner.connected && !remote.partner.isDemo) {
+        remote.sendMessage(msg);
+      }
+    },
+    [mode, remote],
+  );
+
+  const navigateBooth = useCallback(
+    (nextInBooth: boolean, nextStep: StepId, broadcast = true) => {
+      setInBooth(nextInBooth);
+      setStep(nextStep);
+      if (broadcast) {
+        sendToPartner({ type: 'nav_sync', inBooth: nextInBooth, step: nextStep });
+      }
+    },
+    [sendToPartner],
+  );
 
   // Auto-detect ?room=XXXXXX on initial load
   const initializedUrlRoomRef = useRef(false);
@@ -138,9 +255,11 @@ export function App() {
     setPosePack(nextPack);
     const newPoses = pickInitialSlotPoses(nextPack, 6);
     setSlotPoses(newPoses);
-    if (mode === 'remote' && remote.partner.connected && !remote.partner.isDemo) {
-      remote.sendMessage({ type: 'sync_settings', posePack: nextPack });
-    }
+    sendToPartner({
+      type: 'sync_settings',
+      posePack: nextPack,
+      slotPoseIds: newPoses.map((p) => p.id),
+    });
   };
 
   const handleShufflePose = (slotIndex: number) => {
@@ -153,14 +272,20 @@ export function App() {
 
     playPopSound(muted);
     setSlotPoses((prev) => prev.map((p, i) => (i === slotIndex ? picked : p)));
-    if (mode === 'remote' && remote.partner.connected && !remote.partner.isDemo) {
-      remote.sendMessage({
-        type: 'pose_change',
-        slotIndex,
-        poseId: picked.id,
-      });
-    }
+    sendToPartner({
+      type: 'pose_change',
+      slotIndex,
+      poseId: picked.id,
+    });
   };
+
+  const handleSelectSlot = useCallback(
+    (slotIndex: number) => {
+      setActiveSlot(slotIndex);
+      sendToPartner({ type: 'active_slot', slotIndex });
+    },
+    [sendToPartner],
+  );
 
   const handleCaptureSlot = useCallback(
     (slotIndex: number, dataUrl: string, poseId: string) => {
@@ -191,32 +316,34 @@ export function App() {
 
   const layout = FRAME_LAYOUTS[layoutId];
 
-  const syncPickedSlotsForLayout = useCallback(
+  const computeInitialPickedSlots = useCallback(
     (targetLayoutId: FrameLayoutId, currentShots: (CapturedShot | null)[]) => {
       const need = FRAME_LAYOUTS[targetLayoutId].pickCount;
       const available = currentShots
         .map((s, idx) => (s ? idx : -1))
         .filter((idx) => idx !== -1);
-      setSelectedSlotIndices(available.slice(0, need));
+      return available.slice(0, need);
     },
     [],
   );
 
   const handleProceedToPick = () => {
-    syncPickedSlotsForLayout(layoutId, shots);
-    setStep('pick');
+    const picked = computeInitialPickedSlots(layoutId, shots);
+    setSelectedSlotIndices(picked);
+    sendToPartner({ type: 'sync_pick', selectedSlotIndices: picked });
+    navigateBooth(true, 'pick');
   };
 
   const handleToggleSlotSelection = (slotIndex: number) => {
     playPopSound(muted);
     setSelectedSlotIndices((prev) => {
-      if (prev.includes(slotIndex)) {
-        return prev.filter((i) => i !== slotIndex);
-      }
-      if (prev.length >= layout.pickCount) {
-        return [...prev.slice(1), slotIndex];
-      }
-      return [...prev, slotIndex];
+      const next = prev.includes(slotIndex)
+        ? prev.filter((i) => i !== slotIndex)
+        : prev.length >= layout.pickCount
+          ? [...prev.slice(1), slotIndex]
+          : [...prev, slotIndex];
+      sendToPartner({ type: 'sync_pick', selectedSlotIndices: next });
+      return next;
     });
   };
 
@@ -226,8 +353,21 @@ export function App() {
       .map((s, idx) => (s ? idx : -1))
       .filter((idx) => idx !== -1);
     const shuffled = [...available].sort(() => Math.random() - 0.5);
-    setSelectedSlotIndices(shuffled.slice(0, layout.pickCount));
+    const next = shuffled.slice(0, layout.pickCount);
+    setSelectedSlotIndices(next);
+    sendToPartner({ type: 'sync_pick', selectedSlotIndices: next });
   };
+
+  const handleChangeStyleSynced = useCallback(
+    (updater: (prev: StripStyleConfig) => StripStyleConfig) => {
+      setStripStyle((prev) => {
+        const next = updater(prev);
+        sendToPartner({ type: 'sync_style', style: next });
+        return next;
+      });
+    },
+    [sendToPartner],
+  );
 
   const pickedShots = useMemo<CapturedShot[]>(() => {
     return selectedSlotIndices
@@ -248,9 +388,11 @@ export function App() {
 
   const handleSelectStep = (target: StepId) => {
     if (target === 'pick' && selectedSlotIndices.length === 0) {
-      syncPickedSlotsForLayout(layoutId, shots);
+      const picked = computeInitialPickedSlots(layoutId, shots);
+      setSelectedSlotIndices(picked);
+      sendToPartner({ type: 'sync_pick', selectedSlotIndices: picked });
     }
-    setStep(target);
+    navigateBooth(true, target);
   };
 
   const handleCopyInvite = async () => {
@@ -262,12 +404,17 @@ export function App() {
   };
 
   const handleStartNewSession = () => {
+    const newPoses = pickInitialSlotPoses(posePack, 6);
     setShots([null, null, null, null, null, null]);
     setSelectedSlotIndices([]);
     setActiveSlot(0);
-    setSlotPoses(pickInitialSlotPoses(posePack, 6));
+    setSlotPoses(newPoses);
     setStripStyle(DEFAULT_STYLE);
     setStep('frame');
+    sendToPartner({
+      type: 'reset_session',
+      slotPoseIds: newPoses.map((p) => p.id),
+    });
   };
 
   const handlePointerMoveRoot = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -305,10 +452,7 @@ export function App() {
           onStartDemoPartner={remote.startDemoPartner}
           onCopyInvite={handleCopyInvite}
           copiedInvite={copiedInvite}
-          onEnterBooth={() => {
-            setInBooth(true);
-            setStep('frame');
-          }}
+          onEnterBooth={() => navigateBooth(true, 'frame')}
         />
       ) : (
         <div className="min-h-screen pb-12">
@@ -323,7 +467,7 @@ export function App() {
             onToggleMute={() => setMuted((m) => !m)}
             onCopyInvite={handleCopyInvite}
             copiedInvite={copiedInvite}
-            onExitToHome={() => setInBooth(false)}
+            onExitToHome={() => navigateBooth(false, 'frame')}
           />
 
           <main>
@@ -334,9 +478,11 @@ export function App() {
                 onSelectLayout={(nextLayout) => {
                   setLayoutId(nextLayout);
                   setStripStyle((prev) => ({ ...prev, canvaTemplateId: null }));
-                  if (mode === 'remote' && remote.partner.connected && !remote.partner.isDemo) {
-                    remote.sendMessage({ type: 'sync_settings', layoutId: nextLayout });
-                  }
+                  sendToPartner({
+                    type: 'sync_settings',
+                    layoutId: nextLayout,
+                    canvaTemplateId: null,
+                  });
                 }}
                 onSelectCanvaTemplate={(tpl) => {
                   const mappedLayout: FrameLayoutId =
@@ -347,8 +493,14 @@ export function App() {
                     canvaTemplateId: tpl.id,
                     canvaGrid: tpl.defaultGrid,
                   }));
+                  sendToPartner({
+                    type: 'sync_settings',
+                    layoutId: mappedLayout,
+                    canvaTemplateId: tpl.id,
+                    canvaGrid: tpl.defaultGrid,
+                  });
                 }}
-                onContinue={() => setStep('shoot')}
+                onContinue={() => navigateBooth(true, 'shoot')}
               />
             )}
 
@@ -361,7 +513,7 @@ export function App() {
                 onShufflePose={handleShufflePose}
                 shots={shots}
                 activeSlot={activeSlot}
-                onSelectSlot={setActiveSlot}
+                onSelectSlot={handleSelectSlot}
                 onCaptureSlot={handleCaptureSlot}
                 localStream={camera.stream}
                 isDemoCamera={camera.isDemo}
@@ -375,14 +527,12 @@ export function App() {
                 partner={remote.partner}
                 onStartDemoPartner={remote.startDemoPartner}
                 onBroadcastCountdown={(slotIndex, durationSec) => {
-                  if (remote.partner.connected && !remote.partner.isDemo) {
-                    remote.sendMessage({
-                      type: 'start_countdown',
-                      slotIndex,
-                      durationSec,
-                      startAt: Date.now(),
-                    });
-                  }
+                  sendToPartner({
+                    type: 'start_countdown',
+                    slotIndex,
+                    durationSec,
+                    startAt: Date.now(),
+                  });
                 }}
                 incomingCountdownTrigger={incomingCountdown}
                 muted={muted}
@@ -398,8 +548,8 @@ export function App() {
                 selectedSlotIndices={selectedSlotIndices}
                 onToggleSlotSelection={handleToggleSlotSelection}
                 onAutoPick={handleAutoPick}
-                onBackToShoot={() => setStep('shoot')}
-                onProceedToStyle={() => setStep('style')}
+                onBackToShoot={() => navigateBooth(true, 'shoot')}
+                onProceedToStyle={() => navigateBooth(true, 'style')}
               />
             )}
 
@@ -408,8 +558,8 @@ export function App() {
                 shots={pickedShots}
                 layoutId={layoutId}
                 style={stripStyle}
-                onChangeStyle={setStripStyle}
-                onFinish={() => setStep('done')}
+                onChangeStyle={handleChangeStyleSynced}
+                onFinish={() => navigateBooth(true, 'done')}
               />
             )}
 
@@ -419,7 +569,7 @@ export function App() {
                 layoutId={layoutId}
                 style={stripStyle}
                 roomCode={remote.roomCode}
-                onBackToStyle={() => setStep('style')}
+                onBackToStyle={() => navigateBooth(true, 'style')}
                 onStartNewSession={handleStartNewSession}
               />
             )}
