@@ -106,6 +106,7 @@ export function App() {
 
   const sendMessageRef = useRef<((msg: RoomMessage) => void) | null>(null);
   const isHostRef = useRef(false);
+  const countdownNonceRef = useRef(0);
 
   const handleRoomMessage = useCallback((msg: RoomMessage) => {
     if (msg.type === 'hello') {
@@ -171,13 +172,14 @@ export function App() {
         );
       }
     } else if (msg.type === 'start_countdown') {
-      // Ensure partner is on the Shoot screen when countdown starts
+      // Ensure partner is on the Shoot screen and update slot locally without echoing
       setInBooth(true);
       setStep('shoot');
+      setActiveSlot(msg.slotIndex);
       setIncomingCountdown({
         slotIndex: msg.slotIndex,
         durationSec: msg.durationSec,
-        nonce: Date.now(),
+        nonce: ++countdownNonceRef.current,
       });
     } else if (msg.type === 'sync_pick') {
       setSelectedSlotIndices(msg.selectedSlotIndices);

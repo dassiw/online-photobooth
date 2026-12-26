@@ -88,6 +88,7 @@ export const ShootStep: React.FC<ShootStepProps> = ({
 
   const countdownTimerRef = useRef<number | null>(null);
   const isCountingRef = useRef(false);
+  const lastHandledNonceRef = useRef<number | null>(null);
 
   const capturedCount = shots.filter(Boolean).length;
   const currentPose = slotPoses[activeSlot] ?? slotPoses[0];
@@ -192,16 +193,17 @@ export const ShootStep: React.FC<ShootStepProps> = ({
     [executeCapture, mode, muted, onBroadcastCountdown],
   );
 
-  // Listen to synchronized countdown trigger from remote partner
+  // Listen to synchronized countdown trigger from remote partner (fire once per nonce)
   useEffect(() => {
     if (!incomingCountdownTrigger) return;
-    onSelectSlot(incomingCountdownTrigger.slotIndex);
+    if (lastHandledNonceRef.current === incomingCountdownTrigger.nonce) return;
+    lastHandledNonceRef.current = incomingCountdownTrigger.nonce;
     runCountdown(
       incomingCountdownTrigger.slotIndex,
       incomingCountdownTrigger.durationSec,
       false,
     );
-  }, [incomingCountdownTrigger, onSelectSlot, runCountdown]);
+  }, [incomingCountdownTrigger, runCountdown]);
 
   useEffect(() => {
     return () => {
