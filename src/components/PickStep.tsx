@@ -1,5 +1,12 @@
-import React, { useEffect, useMemo, useRef } from 'react';
-import { ArrowLeft, ArrowRight, Check, Wand2 } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Wand2,
+} from 'lucide-react';
 import type { CanvaTemplateSpec } from '../data/canvaTemplates';
 import { FRAME_LAYOUTS } from '../data/frames';
 import type { CapturedShot, FrameLayoutId, StripStyleConfig } from '../types/booth';
@@ -13,6 +20,7 @@ interface PickStepProps {
   stripStyle?: StripStyleConfig;
   selectedSlotIndices: number[];
   onToggleSlotSelection: (slotIndex: number) => void;
+  onReorderSelectedSlots: (nextSelectedSlotIndices: number[]) => void;
   onAutoPick: () => void;
   onBackToShoot: () => void;
   onProceedToStyle: () => void;
@@ -26,6 +34,7 @@ export const PickStep: React.FC<PickStepProps> = ({
   stripStyle,
   selectedSlotIndices,
   onToggleSlotSelection,
+  onReorderSelectedSlots,
   onAutoPick,
   onBackToShoot,
   onProceedToStyle,
@@ -33,6 +42,7 @@ export const PickStep: React.FC<PickStepProps> = ({
   const layout = FRAME_LAYOUTS[layoutId];
   const needCount = pickCount ?? layout.pickCount;
   const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [dragPos, setDragPos] = useState<number | null>(null);
 
   const previewShots = useMemo<CapturedShot[]>(() => {
     return selectedSlotIndices
@@ -49,6 +59,20 @@ export const PickStep: React.FC<PickStepProps> = ({
 
   const titleLabel = activeCanvaTemplate ? activeCanvaTemplate.title : layout.name;
 
+  const moveOrder = (fromPos: number, toPos: number) => {
+    if (
+      toPos < 0 ||
+      toPos >= selectedSlotIndices.length ||
+      fromPos === toPos
+    ) {
+      return;
+    }
+    const next = [...selectedSlotIndices];
+    const [moved] = next.splice(fromPos, 1);
+    next.splice(toPos, 0, moved);
+    onReorderSelectedSlots(next);
+  };
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -60,7 +84,7 @@ export const PickStep: React.FC<PickStepProps> = ({
             Pick {needCount} favorite {needCount === 1 ? 'shot' : 'shots'}
           </h1>
           <p className="mt-1 text-sm text-[#7A6F72]">
-            Tap photos in the order you want them placed inside {titleLabel}.
+            Tap photos in the order you want them inside {titleLabel}, or reorder them below.
           </p>
         </div>
 
@@ -131,7 +155,7 @@ export const PickStep: React.FC<PickStepProps> = ({
           })}
         </div>
 
-        {/* Right: Live Strip / Canva Template Arrangement Preview */}
+        {/* Right: Order Controls + Live Strip / Canva Template Preview */}
         <div className="flex flex-col justify-between rounded-3xl border border-[#EAE3DC] bg-white p-5 shadow-sm">
           <div>
             <div className="flex items-center justify-between gap-2">
@@ -142,6 +166,80 @@ export const PickStep: React.FC<PickStepProps> = ({
                 {selectedSlotIndices.length}/{needCount} picked
               </span>
             </div>
+
+            {/* Order in Frame Bar */}
+            {selectedSlotIndices.length > 1 && (
+              <div className="mt-3 rounded-2xl border border-[#EAE3DC] bg-[#FAF9F6] p-2.5">
+                <div className="mb-2 flex items-center justify-between">
+                  <span className="text-[11px] font-bold text-[#7A6F72]">
+                    Order in Frame
+                  </span>
+                  <span className="text-[10px] text-[#8B7E81]">
+                    Drag or use ← →
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {selectedSlotIndices.map((slotIdx, pos) => {
+                    const pickedShot = shots[slotIdx];
+                    if (!pickedShot) return null;
+                    return (
+                      <div
+                        key={`${slotIdx}-${pos}`}
+                        draggable
+                        onDragStart={() => setDragPos(pos)}
+                        onDragOver={(e) => e.preventDefault()}
+                        onDrop={() => {
+                          if (dragPos !== null && dragPos !== pos) {
+                            moveOrder(dragPos, pos);
+                          }
+                          setDragPos(null);
+                        }}
+                        onDragEnd={() => setDragPos(null)}
+                        className={`flex w-[64px] cursor-grab flex-col items-center rounded-xl border bg-white p-1 shadow-2xs transition active:cursor-grabbing ${
+                          dragPos === pos
+                            ? 'border-[#D96B84] opacity-60'
+                            : 'border-[#EAE3DC] hover:border-[#5B9BD5]'
+                        }`}
+                      >
+                        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg">
+                          <img
+                            src={pickedShot.dataUrl}
+                            alt={`Order ${pos + 1}`}
+                            className="h-full w-full object-cover"
+                          />
+                          <span className="absolute top-0.5 left-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#D96B84] text-[9px] font-bold text-white">
+                            {pos + 1}
+                          </span>
+                        </div>
+                        <div className="mt-1 flex w-full items-center justify-between">
+                          <button
+                            type="button"
+                            disabled={pos === 0}
+                            onClick={() => moveOrder(pos, pos - 1)}
+                            className="rounded p-0.5 text-[#7A6F72] hover:bg-[#FAF9F6] hover:text-[#2C2627] disabled:opacity-30"
+                            title="Move earlier"
+                          >
+                            <ChevronLeft className="h-3 w-3" />
+                          </button>
+                          <span className="text-[9px] font-bold text-[#8B7E81]">
+                            #{slotIdx + 1}
+                          </span>
+                          <button
+                            type="button"
+                            disabled={pos === selectedSlotIndices.length - 1}
+                            onClick={() => moveOrder(pos, pos + 1)}
+                            className="rounded p-0.5 text-[#7A6F72] hover:bg-[#FAF9F6] hover:text-[#2C2627] disabled:opacity-30"
+                            title="Move later"
+                          >
+                            <ChevronRight className="h-3 w-3" />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             <div className="mt-4 flex justify-center rounded-2xl bg-[#FAF9F6] p-4">
               {activeCanvaTemplate ? (

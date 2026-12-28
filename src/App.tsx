@@ -40,6 +40,7 @@ const DEFAULT_STYLE: StripStyleConfig = {
   canvaGrid: 'strip-4',
   canvaInset: 0.1,
   showCanvaCaptionOverlay: false,
+  photoAdjustments: {},
 };
 
 function resolveSlotPoses(ids: string[], fallbackPack: PosePack): PosePrompt[] {
@@ -371,6 +372,33 @@ export function App() {
     sendToPartner({ type: 'sync_pick', selectedSlotIndices: next });
   };
 
+  const handleReorderSelectedSlots = useCallback(
+    (nextIndices: number[]) => {
+      // Preserve each shot's pan/zoom adjustment when its position changes
+      const prevIndices = selectedSlotIndices;
+      const prevAdj = stripStyle.photoAdjustments ?? {};
+      const nextAdj: Record<number, { panX: number; panY: number; zoom: number }> = {};
+
+      nextIndices.forEach((boothSlotIdx, newPos) => {
+        const oldPos = prevIndices.indexOf(boothSlotIdx);
+        if (oldPos !== -1 && prevAdj[oldPos]) {
+          nextAdj[newPos] = prevAdj[oldPos];
+        }
+      });
+
+      const nextStyle: StripStyleConfig = {
+        ...stripStyle,
+        photoAdjustments: nextAdj,
+      };
+
+      setSelectedSlotIndices(nextIndices);
+      setStripStyle(nextStyle);
+      sendToPartner({ type: 'sync_pick', selectedSlotIndices: nextIndices });
+      sendToPartner({ type: 'sync_style', style: nextStyle });
+    },
+    [selectedSlotIndices, sendToPartner, stripStyle],
+  );
+
   const handleChangeStyleSynced = useCallback(
     (updater: (prev: StripStyleConfig) => StripStyleConfig) => {
       setStripStyle((prev) => {
@@ -567,6 +595,7 @@ export function App() {
                 stripStyle={stripStyle}
                 selectedSlotIndices={selectedSlotIndices}
                 onToggleSlotSelection={handleToggleSlotSelection}
+                onReorderSelectedSlots={handleReorderSelectedSlots}
                 onAutoPick={handleAutoPick}
                 onBackToShoot={() => navigateBooth(true, 'shoot')}
                 onProceedToStyle={() => navigateBooth(true, 'style')}
@@ -576,6 +605,10 @@ export function App() {
             {step === 'style' && (
               <StyleStep
                 shots={pickedShots}
+                allShots={shots}
+                selectedSlotIndices={selectedSlotIndices}
+                requiredCount={requiredShotCount}
+                onReorderOrReplaceSlots={handleReorderSelectedSlots}
                 layoutId={layoutId}
                 style={stripStyle}
                 onChangeStyle={handleChangeStyleSynced}

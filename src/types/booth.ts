@@ -57,6 +57,15 @@ export interface PlacedSticker {
   rotation: number;
 }
 
+export interface PhotoAdjustment {
+  /** Normalized horizontal shift in [-1..1] (-1 = left, 0 = center, +1 = right) */
+  panX: number;
+  /** Normalized vertical shift in [-1..1] (-1 = up, 0 = center, +1 = down) */
+  panY: number;
+  /** Zoom multiplier in [1..2.5] (1 = cover fit) */
+  zoom: number;
+}
+
 export interface StripStyleConfig {
   theme: FrameThemeId;
   filter: FilterId;
@@ -69,6 +78,7 @@ export interface StripStyleConfig {
   canvaGrid: CanvaOverlayGridId;
   canvaInset: number;
   showCanvaCaptionOverlay?: boolean;
+  photoAdjustments?: Record<number, PhotoAdjustment>;
 }
 
 export interface PartnerState {

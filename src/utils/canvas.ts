@@ -12,8 +12,59 @@ import type {
   CanvaOverlayGridId,
   CapturedShot,
   FrameLayoutId,
+  PhotoAdjustment,
   StripStyleConfig,
 } from '../types/booth';
+
+export interface NormalizedSlotHitBox {
+  cx: number;
+  cy: number;
+  w: number;
+  h: number;
+  rotation: number;
+  photoIndex: number;
+}
+
+export function getNormalizedPhotoSlots(
+  layoutId: FrameLayoutId,
+  style: StripStyleConfig,
+): NormalizedSlotHitBox[] {
+  if (style.canvaTemplateId) {
+    const tpl = CANVA_TEMPLATES.find((t) => t.id === style.canvaTemplateId);
+    if (tpl) {
+      return tpl.slots.map((s) => ({
+        cx: s.cx,
+        cy: s.cy,
+        w: s.w,
+        h: s.h,
+        rotation: s.rotation,
+        photoIndex: s.photoIndex,
+      }));
+    }
+  }
+
+  const layout = FRAME_LAYOUTS[layoutId];
+  const availW = layout.width - layout.paddingX * 2 - layout.gap * (layout.cols - 1);
+  const availH =
+    layout.height - layout.paddingTop - layout.paddingBottom - layout.gap * (layout.rows - 1);
+  const cellW = availW / layout.cols;
+  const cellH = availH / layout.rows;
+
+  return Array.from({ length: layout.pickCount }).map((_, i) => {
+    const col = i % layout.cols;
+    const row = Math.floor(i / layout.cols);
+    const x = layout.paddingX + col * (cellW + layout.gap);
+    const y = layout.paddingTop + row * (cellH + layout.gap);
+    return {
+      cx: (x + cellW / 2) / layout.width,
+      cy: (y + cellH / 2) / layout.height,
+      w: cellW / layout.width,
+      h: cellH / layout.height,
+      rotation: 0,
+      photoIndex: i,
+    };
+  });
+}
 
 export function getCanvaGridSpec(grid: CanvaOverlayGridId): {
   cols: number;
@@ -235,24 +286,33 @@ function drawCoverImage(
   dy: number,
   dw: number,
   dh: number,
+  adj?: PhotoAdjustment,
 ): void {
   const iw = img.naturalWidth || img.width;
   const ih = img.naturalHeight || img.height;
   const srcRatio = iw / ih;
   const dstRatio = dw / dh;
 
-  let sx = 0;
-  let sy = 0;
-  let sw = iw;
-  let sh = ih;
+  let baseSw = iw;
+  let baseSh = ih;
 
   if (srcRatio > dstRatio) {
-    sw = ih * dstRatio;
-    sx = (iw - sw) / 2;
+    baseSw = ih * dstRatio;
   } else {
-    sh = iw / dstRatio;
-    sy = (ih - sh) / 2;
+    baseSh = iw / dstRatio;
   }
+
+  const zoom = Math.max(1, Math.min(2.5, adj?.zoom ?? 1));
+  const sw = baseSw / zoom;
+  const sh = baseSh / zoom;
+
+  const panX = Math.max(-1, Math.min(1, adj?.panX ?? 0));
+  const panY = Math.max(-1, Math.min(1, adj?.panY ?? 0));
+
+  const maxOffsetX = Math.max(0, (iw - sw) / 2);
+  const maxOffsetY = Math.max(0, (ih - sh) / 2);
+  const sx = Math.max(0, Math.min(iw - sw, maxOffsetX - panX * maxOffsetX));
+  const sy = Math.max(0, Math.min(ih - sh, maxOffsetY - panY * maxOffsetY));
 
   ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
 }
@@ -382,7 +442,15 @@ export async function renderPhotoStrip(
       const img = loadedByPhotoIdx.get(slot.photoIndex);
       if (img) {
         ctx.filter = filterSpec.cssFilter;
-        drawCoverImage(ctx, img, -sw / 2, -sh / 2, sw, sh);
+        drawCoverImage(
+          ctx,
+          img,
+          -sw / 2,
+          -sh / 2,
+          sw,
+          sh,
+          style.photoAdjustments?.[slot.photoIndex],
+        );
         ctx.filter = 'none';
       } else {
         ctx.fillStyle = '#EFE8E2';
@@ -526,7 +594,7 @@ export async function renderPhotoStrip(
     const img = loadedShotImgs[i];
     if (img) {
       ctx.filter = filterSpec.cssFilter;
-      drawCoverImage(ctx, img, x, y, cellW, cellH);
+      drawCoverImage(ctx, img, x, y, cellW, cellH, style.photoAdjustments?.[i]);
       ctx.filter = 'none';
     } else {
       ctx.fillStyle = style.theme === 'charcoal' ? '#363132' : '#F3ECE6';
@@ -692,7 +760,7 @@ export async function exportStripGif(
     drawRoundedRectPath(ctx, pad, pad, photoW, photoH, 18);
     ctx.clip();
     ctx.filter = filterSpec.cssFilter;
-    drawCoverImage(ctx, img, pad, pad, photoW, photoH);
+    drawCoverImage(ctx, img, pad, pad, photoW, photoH, style.photoAdjustments?.[idx]);
     ctx.filter = 'none';
     ctx.restore();
 
