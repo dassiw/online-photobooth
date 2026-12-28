@@ -223,7 +223,7 @@ export const FrameStep: React.FC<FrameStepProps> = ({
                     </span>
                   )}
 
-                  <div className="flex h-52 w-full items-center justify-center overflow-hidden rounded-xl bg-[#FAF9F6] p-2">
+                  <div className="flex h-52 w-full items-center justify-center overflow-hidden rounded-xl bg-[#EAE2DB] p-2">
                     <img
                       src={tpl.imageUrl}
                       alt={tpl.title}
@@ -233,9 +233,14 @@ export const FrameStep: React.FC<FrameStepProps> = ({
                   </div>
 
                   <div className="mt-2.5 px-1">
-                    <span className="inline-block rounded-full bg-[#E8F2FC] px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#3C76B0] uppercase">
-                      {tpl.category}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="inline-block rounded-full bg-[#E8F2FC] px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#3C76B0] uppercase">
+                        {tpl.category}
+                      </span>
+                      <span className="inline-block rounded-full bg-[#FDE8EE] px-2 py-0.5 text-[10px] font-bold text-[#D96B84]">
+                        {tpl.shotCount} {tpl.shotCount === 1 ? 'photo' : 'photos'}
+                      </span>
+                    </div>
                     <p className="mt-1 line-clamp-2 text-xs leading-snug font-bold text-[#2C2627]">
                       {tpl.title}
                     </p>

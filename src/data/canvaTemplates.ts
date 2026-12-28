@@ -3,6 +3,16 @@ import type { CanvaOverlayGridId } from '../types/booth';
 
 export type CanvaTemplateCategory = 'strip' | 'story' | 'post';
 
+export interface CanvaPhotoSlot {
+  cx: number;
+  cy: number;
+  w: number;
+  h: number;
+  rotation: number;
+  zIndex: number;
+  photoIndex: number;
+}
+
 export interface CanvaTemplateSpec {
   id: string;
   title: string;
@@ -11,6 +21,8 @@ export interface CanvaTemplateSpec {
   height: number;
   category: CanvaTemplateCategory;
   defaultGrid: CanvaOverlayGridId;
+  shotCount: number;
+  slots: CanvaPhotoSlot[];
 }
 
 export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
@@ -21,7 +33,64 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
     "width": 900,
     "height": 1600,
     "category": "story",
-    "defaultGrid": "stack-3"
+    "defaultGrid": "stack-3",
+    "shotCount": 6,
+    "slots": [
+      {
+        "cx": 0.26458,
+        "cy": 0.16914,
+        "w": 0.31322,
+        "h": 0.16653,
+        "rotation": -2.65,
+        "zIndex": 4,
+        "photoIndex": 0
+      },
+      {
+        "cx": 0.27899,
+        "cy": 0.34423,
+        "w": 0.31323,
+        "h": 0.16642,
+        "rotation": -2.65,
+        "zIndex": 5,
+        "photoIndex": 1
+      },
+      {
+        "cx": 0.29341,
+        "cy": 0.51943,
+        "w": 0.31298,
+        "h": 0.16676,
+        "rotation": -2.65,
+        "zIndex": 6,
+        "photoIndex": 2
+      },
+      {
+        "cx": 0.71592,
+        "cy": 0.47398,
+        "w": 0.31291,
+        "h": 0.16664,
+        "rotation": 8.09,
+        "zIndex": 8,
+        "photoIndex": 3
+      },
+      {
+        "cx": 0.67204,
+        "cy": 0.6476,
+        "w": 0.31311,
+        "h": 0.16654,
+        "rotation": 8.09,
+        "zIndex": 9,
+        "photoIndex": 4
+      },
+      {
+        "cx": 0.62827,
+        "cy": 0.82117,
+        "w": 0.31311,
+        "h": 0.16652,
+        "rotation": 8.09,
+        "zIndex": 10,
+        "photoIndex": 5
+      }
+    ]
   },
   {
     "id": "beige-and-blue-vintage-photo-booth-instagram-post",
@@ -30,7 +99,46 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
     "width": 900,
     "height": 1125,
     "category": "post",
-    "defaultGrid": "grid-2x2"
+    "defaultGrid": "grid-2x2",
+    "shotCount": 4,
+    "slots": [
+      {
+        "cx": 0.40598,
+        "cy": 0.46257,
+        "w": 0.43272,
+        "h": 0.33201,
+        "rotation": -2.69,
+        "zIndex": 3,
+        "photoIndex": 1
+      },
+      {
+        "cx": 0.71651,
+        "cy": 0.32171,
+        "w": 0.18168,
+        "h": 0.16477,
+        "rotation": 3.78,
+        "zIndex": 4,
+        "photoIndex": 0
+      },
+      {
+        "cx": 0.70182,
+        "cy": 0.49957,
+        "w": 0.18168,
+        "h": 0.16518,
+        "rotation": 3.78,
+        "zIndex": 5,
+        "photoIndex": 2
+      },
+      {
+        "cx": 0.68709,
+        "cy": 0.6774,
+        "w": 0.18172,
+        "h": 0.16478,
+        "rotation": 3.78,
+        "zIndex": 6,
+        "photoIndex": 3
+      }
+    ]
   },
   {
     "id": "beige-and-white-aesthetic-flower-girl-friends-photobox-photo-strip",
@@ -39,7 +147,46 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
     "width": 600,
     "height": 1800,
     "category": "strip",
-    "defaultGrid": "strip-4"
+    "defaultGrid": "strip-4",
+    "shotCount": 4,
+    "slots": [
+      {
+        "cx": 0.5,
+        "cy": 0.17278,
+        "w": 0.805,
+        "h": 0.20056,
+        "rotation": 0,
+        "zIndex": 0,
+        "photoIndex": 0
+      },
+      {
+        "cx": 0.5,
+        "cy": 0.39056,
+        "w": 0.805,
+        "h": 0.20056,
+        "rotation": 0,
+        "zIndex": 1,
+        "photoIndex": 1
+      },
+      {
+        "cx": 0.5,
+        "cy": 0.60944,
+        "w": 0.805,
+        "h": 0.20056,
+        "rotation": 0,
+        "zIndex": 2,
+        "photoIndex": 2
+      },
+      {
+        "cx": 0.5,
+        "cy": 0.82722,
+        "w": 0.805,
+        "h": 0.20056,
+        "rotation": 0,
+        "zIndex": 3,
+        "photoIndex": 3
+      }
+    ]
   },
   {
     "id": "beige-vintage-romantic-couple-photo-collage-phone-wallpaper",
@@ -48,7 +195,37 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
     "width": 900,
     "height": 1600,
     "category": "story",
-    "defaultGrid": "stack-3"
+    "defaultGrid": "stack-3",
+    "shotCount": 3,
+    "slots": [
+      {
+        "cx": 0.49985,
+        "cy": 0.30556,
+        "w": 0.43739,
+        "h": 0.16259,
+        "rotation": -1.66,
+        "zIndex": 1,
+        "photoIndex": 0
+      },
+      {
+        "cx": 0.49984,
+        "cy": 0.48827,
+        "w": 0.4374,
+        "h": 0.16237,
+        "rotation": -1.45,
+        "zIndex": 3,
+        "photoIndex": 1
+      },
+      {
+        "cx": 0.50979,
+        "cy": 0.67031,
+        "w": 0.43737,
+        "h": 0.16269,
+        "rotation": -1.45,
+        "zIndex": 4,
+        "photoIndex": 2
+      }
+    ]
   },
   {
     "id": "black-and-white-minimalist-portrait-photo-booth-your-story",
@@ -57,7 +234,82 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
     "width": 900,
     "height": 1600,
     "category": "story",
-    "defaultGrid": "stack-3"
+    "defaultGrid": "stack-3",
+    "shotCount": 4,
+    "slots": [
+      {
+        "cx": 0.63,
+        "cy": 0.73938,
+        "w": 0.23667,
+        "h": 0.18063,
+        "rotation": 0,
+        "zIndex": 1,
+        "photoIndex": 3
+      },
+      {
+        "cx": 0.63,
+        "cy": 0.54688,
+        "w": 0.23667,
+        "h": 0.18063,
+        "rotation": 0,
+        "zIndex": 2,
+        "photoIndex": 2
+      },
+      {
+        "cx": 0.63111,
+        "cy": 0.16187,
+        "w": 0.23889,
+        "h": 0.18063,
+        "rotation": 0,
+        "zIndex": 3,
+        "photoIndex": 0
+      },
+      {
+        "cx": 0.63,
+        "cy": 0.35437,
+        "w": 0.23667,
+        "h": 0.18063,
+        "rotation": 0,
+        "zIndex": 4,
+        "photoIndex": 1
+      },
+      {
+        "cx": 0.36889,
+        "cy": 0.73938,
+        "w": 0.23889,
+        "h": 0.18063,
+        "rotation": 0,
+        "zIndex": 5,
+        "photoIndex": 3
+      },
+      {
+        "cx": 0.36889,
+        "cy": 0.54688,
+        "w": 0.23889,
+        "h": 0.18063,
+        "rotation": 0,
+        "zIndex": 6,
+        "photoIndex": 2
+      },
+      {
+        "cx": 0.36889,
+        "cy": 0.16187,
+        "w": 0.23889,
+        "h": 0.18063,
+        "rotation": 0,
+        "zIndex": 7,
+        "photoIndex": 0
+      },
+      {
+        "cx": 0.36889,
+        "cy": 0.35437,
+        "w": 0.23889,
+        "h": 0.18063,
+        "rotation": 0,
+        "zIndex": 8,
+        "photoIndex": 1
+      }
+    ]
   },
   {
     "id": "black-and-white-photo-booth-strip-couple-instagram-post",
@@ -66,7 +318,46 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
     "width": 900,
     "height": 1125,
     "category": "strip",
-    "defaultGrid": "grid-2x2"
+    "defaultGrid": "grid-2x2",
+    "shotCount": 4,
+    "slots": [
+      {
+        "cx": 0.6718,
+        "cy": 0.33275,
+        "w": 0.25592,
+        "h": 0.14758,
+        "rotation": 35.09,
+        "zIndex": 1,
+        "photoIndex": 0
+      },
+      {
+        "cx": 0.55712,
+        "cy": 0.46318,
+        "w": 0.25555,
+        "h": 0.14756,
+        "rotation": 35.09,
+        "zIndex": 2,
+        "photoIndex": 1
+      },
+      {
+        "cx": 0.4426,
+        "cy": 0.59359,
+        "w": 0.25598,
+        "h": 0.14757,
+        "rotation": 35.09,
+        "zIndex": 3,
+        "photoIndex": 2
+      },
+      {
+        "cx": 0.3281,
+        "cy": 0.72385,
+        "w": 0.25576,
+        "h": 0.14752,
+        "rotation": 35.09,
+        "zIndex": 4,
+        "photoIndex": 3
+      }
+    ]
   },
   {
     "id": "brown-and-white-minimalist-polka-dot-photo-booth-strip-instagram-story",
@@ -75,7 +366,46 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
     "width": 900,
     "height": 1600,
     "category": "strip",
-    "defaultGrid": "stack-3"
+    "defaultGrid": "stack-3",
+    "shotCount": 4,
+    "slots": [
+      {
+        "cx": 0.49778,
+        "cy": 0.19375,
+        "w": 0.26556,
+        "h": 0.14438,
+        "rotation": 0,
+        "zIndex": 1,
+        "photoIndex": 0
+      },
+      {
+        "cx": 0.49778,
+        "cy": 0.3875,
+        "w": 0.26556,
+        "h": 0.14438,
+        "rotation": 0,
+        "zIndex": 2,
+        "photoIndex": 1
+      },
+      {
+        "cx": 0.49778,
+        "cy": 0.58,
+        "w": 0.26556,
+        "h": 0.14438,
+        "rotation": 0,
+        "zIndex": 3,
+        "photoIndex": 2
+      },
+      {
+        "cx": 0.49778,
+        "cy": 0.77375,
+        "w": 0.26556,
+        "h": 0.14438,
+        "rotation": 0,
+        "zIndex": 4,
+        "photoIndex": 3
+      }
+    ]
   },
   {
     "id": "dark-blue-and-white-elegant-festive-grand-opening-photo-studio-photostrip",
@@ -84,7 +414,46 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
     "width": 600,
     "height": 1800,
     "category": "strip",
-    "defaultGrid": "strip-4"
+    "defaultGrid": "strip-4",
+    "shotCount": 4,
+    "slots": [
+      {
+        "cx": 0.5,
+        "cy": 0.16111,
+        "w": 0.805,
+        "h": 0.15722,
+        "rotation": 0,
+        "zIndex": 1,
+        "photoIndex": 0
+      },
+      {
+        "cx": 0.5,
+        "cy": 0.33778,
+        "w": 0.805,
+        "h": 0.15722,
+        "rotation": 0,
+        "zIndex": 2,
+        "photoIndex": 1
+      },
+      {
+        "cx": 0.5,
+        "cy": 0.51444,
+        "w": 0.805,
+        "h": 0.15722,
+        "rotation": 0,
+        "zIndex": 3,
+        "photoIndex": 2
+      },
+      {
+        "cx": 0.5,
+        "cy": 0.69111,
+        "w": 0.805,
+        "h": 0.15722,
+        "rotation": 0,
+        "zIndex": 4,
+        "photoIndex": 3
+      }
+    ]
   },
   {
     "id": "dark-red-and-white-playful-photo-collage-bookmark",
@@ -93,7 +462,46 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
     "width": 600,
     "height": 1800,
     "category": "strip",
-    "defaultGrid": "strip-4"
+    "defaultGrid": "strip-4",
+    "shotCount": 4,
+    "slots": [
+      {
+        "cx": 0.5,
+        "cy": 0.17833,
+        "w": 0.805,
+        "h": 0.18278,
+        "rotation": 0,
+        "zIndex": 0,
+        "photoIndex": 0
+      },
+      {
+        "cx": 0.5,
+        "cy": 0.38,
+        "w": 0.805,
+        "h": 0.18167,
+        "rotation": 0,
+        "zIndex": 1,
+        "photoIndex": 1
+      },
+      {
+        "cx": 0.5,
+        "cy": 0.58167,
+        "w": 0.805,
+        "h": 0.18278,
+        "rotation": 0,
+        "zIndex": 2,
+        "photoIndex": 2
+      },
+      {
+        "cx": 0.5,
+        "cy": 0.78333,
+        "w": 0.805,
+        "h": 0.18167,
+        "rotation": 0,
+        "zIndex": 3,
+        "photoIndex": 3
+      }
+    ]
   },
   {
     "id": "grey-minimalist-aesthetic-photo-collage-instagram-story",
@@ -102,7 +510,37 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
     "width": 900,
     "height": 1600,
     "category": "story",
-    "defaultGrid": "stack-3"
+    "defaultGrid": "stack-3",
+    "shotCount": 3,
+    "slots": [
+      {
+        "cx": 0.65333,
+        "cy": 0.21,
+        "w": 0.32778,
+        "h": 0.27437,
+        "rotation": 0,
+        "zIndex": 2,
+        "photoIndex": 0
+      },
+      {
+        "cx": 0.65333,
+        "cy": 0.5,
+        "w": 0.32778,
+        "h": 0.27437,
+        "rotation": 0,
+        "zIndex": 3,
+        "photoIndex": 1
+      },
+      {
+        "cx": 0.65333,
+        "cy": 0.79,
+        "w": 0.32778,
+        "h": 0.27437,
+        "rotation": 0,
+        "zIndex": 4,
+        "photoIndex": 2
+      }
+    ]
   },
   {
     "id": "maroon-beige-and-cream-vintage-photo-booth-instagram-story",
@@ -111,7 +549,46 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
     "width": 900,
     "height": 1600,
     "category": "story",
-    "defaultGrid": "stack-3"
+    "defaultGrid": "stack-3",
+    "shotCount": 4,
+    "slots": [
+      {
+        "cx": 0.48259,
+        "cy": 0.32077,
+        "w": 0.50335,
+        "h": 0.15347,
+        "rotation": -2.65,
+        "zIndex": 7,
+        "photoIndex": 0
+      },
+      {
+        "cx": 0.49637,
+        "cy": 0.48844,
+        "w": 0.50332,
+        "h": 0.15344,
+        "rotation": -2.65,
+        "zIndex": 8,
+        "photoIndex": 1
+      },
+      {
+        "cx": 0.51011,
+        "cy": 0.65569,
+        "w": 0.50336,
+        "h": 0.15366,
+        "rotation": -2.65,
+        "zIndex": 9,
+        "photoIndex": 2
+      },
+      {
+        "cx": 0.52385,
+        "cy": 0.82297,
+        "w": 0.50332,
+        "h": 0.15351,
+        "rotation": -2.65,
+        "zIndex": 10,
+        "photoIndex": 3
+      }
+    ]
   },
   {
     "id": "maroon-rose-gold-and-white-elegant-photo-booth-strip-collage-instagram-story",
@@ -120,7 +597,46 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
     "width": 900,
     "height": 1600,
     "category": "strip",
-    "defaultGrid": "stack-3"
+    "defaultGrid": "stack-3",
+    "shotCount": 4,
+    "slots": [
+      {
+        "cx": 0.50333,
+        "cy": 0.38938,
+        "w": 0.37,
+        "h": 0.20813,
+        "rotation": 0,
+        "zIndex": 1,
+        "photoIndex": 1
+      },
+      {
+        "cx": 0.50444,
+        "cy": 0.17313,
+        "w": 0.37222,
+        "h": 0.20813,
+        "rotation": 0,
+        "zIndex": 2,
+        "photoIndex": 0
+      },
+      {
+        "cx": 0.50333,
+        "cy": 0.82688,
+        "w": 0.37,
+        "h": 0.20813,
+        "rotation": 0,
+        "zIndex": 3,
+        "photoIndex": 3
+      },
+      {
+        "cx": 0.50444,
+        "cy": 0.61,
+        "w": 0.37222,
+        "h": 0.20938,
+        "rotation": 0,
+        "zIndex": 4,
+        "photoIndex": 2
+      }
+    ]
   },
   {
     "id": "maroon-white-and-monochrome-retro-polka-dot-photo-booth-strip-instagram-story",
@@ -129,7 +645,46 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
     "width": 900,
     "height": 1600,
     "category": "strip",
-    "defaultGrid": "stack-3"
+    "defaultGrid": "stack-3",
+    "shotCount": 4,
+    "slots": [
+      {
+        "cx": 0.5,
+        "cy": 0.825,
+        "w": 0.27,
+        "h": 0.20438,
+        "rotation": 0,
+        "zIndex": 0,
+        "photoIndex": 3
+      },
+      {
+        "cx": 0.5,
+        "cy": 0.60813,
+        "w": 0.27,
+        "h": 0.20313,
+        "rotation": 0,
+        "zIndex": 1,
+        "photoIndex": 2
+      },
+      {
+        "cx": 0.5,
+        "cy": 0.175,
+        "w": 0.27,
+        "h": 0.20438,
+        "rotation": 0,
+        "zIndex": 2,
+        "photoIndex": 0
+      },
+      {
+        "cx": 0.5,
+        "cy": 0.39187,
+        "w": 0.27,
+        "h": 0.20313,
+        "rotation": 0,
+        "zIndex": 3,
+        "photoIndex": 1
+      }
+    ]
   },
   {
     "id": "monochrome-modern-photo-booth-portrait-instagram-post",
@@ -138,7 +693,46 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
     "width": 900,
     "height": 1125,
     "category": "post",
-    "defaultGrid": "grid-2x2"
+    "defaultGrid": "grid-2x2",
+    "shotCount": 4,
+    "slots": [
+      {
+        "cx": 0.5,
+        "cy": 0.80728,
+        "w": 0.18111,
+        "h": 0.19272,
+        "rotation": 0,
+        "zIndex": 1,
+        "photoIndex": 3
+      },
+      {
+        "cx": 0.5,
+        "cy": 0.60213,
+        "w": 0.18111,
+        "h": 0.19449,
+        "rotation": 0,
+        "zIndex": 2,
+        "photoIndex": 2
+      },
+      {
+        "cx": 0.5,
+        "cy": 0.19272,
+        "w": 0.18111,
+        "h": 0.19272,
+        "rotation": 0,
+        "zIndex": 3,
+        "photoIndex": 0
+      },
+      {
+        "cx": 0.5,
+        "cy": 0.39698,
+        "w": 0.18111,
+        "h": 0.19272,
+        "rotation": 0,
+        "zIndex": 4,
+        "photoIndex": 1
+      }
+    ]
   },
   {
     "id": "photo-booth-print-effect-portrait-photo-instagram-post",
@@ -147,7 +741,19 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
     "width": 900,
     "height": 1125,
     "category": "post",
-    "defaultGrid": "grid-2x2"
+    "defaultGrid": "pair-2",
+    "shotCount": 1,
+    "slots": [
+      {
+        "cx": 0.5,
+        "cy": 0.58259,
+        "w": 1.00333,
+        "h": 0.83393,
+        "rotation": 0,
+        "zIndex": 1,
+        "photoIndex": 0
+      }
+    ]
   },
   {
     "id": "pink-retro-minimalist-photo-booth-save-the-date-wedding-invitation",
@@ -156,7 +762,37 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
     "width": 900,
     "height": 1267,
     "category": "post",
-    "defaultGrid": "stack-3"
+    "defaultGrid": "stack-3",
+    "shotCount": 3,
+    "slots": [
+      {
+        "cx": 0.68643,
+        "cy": 0.15538,
+        "w": 0.36402,
+        "h": 0.38406,
+        "rotation": -13.75,
+        "zIndex": 1,
+        "photoIndex": 0
+      },
+      {
+        "cx": 0.81936,
+        "cy": 0.54105,
+        "w": 0.364,
+        "h": 0.38703,
+        "rotation": -13.75,
+        "zIndex": 2,
+        "photoIndex": 1
+      },
+      {
+        "cx": 0.90155,
+        "cy": 0.87752,
+        "w": 0.29699,
+        "h": 0.27014,
+        "rotation": -13.75,
+        "zIndex": 3,
+        "photoIndex": 2
+      }
+    ]
   },
   {
     "id": "purple-and-beige-playful-birthday-photo-booth-instagram-post",
@@ -165,7 +801,82 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
     "width": 900,
     "height": 1125,
     "category": "post",
-    "defaultGrid": "grid-2x2"
+    "defaultGrid": "grid-2x2",
+    "shotCount": 4,
+    "slots": [
+      {
+        "cx": 0.58667,
+        "cy": 0.72558,
+        "w": 0.15889,
+        "h": 0.1714,
+        "rotation": 0,
+        "zIndex": 1,
+        "photoIndex": 3
+      },
+      {
+        "cx": 0.58667,
+        "cy": 0.5444,
+        "w": 0.15889,
+        "h": 0.1714,
+        "rotation": 0,
+        "zIndex": 2,
+        "photoIndex": 2
+      },
+      {
+        "cx": 0.58667,
+        "cy": 0.1794,
+        "w": 0.15889,
+        "h": 0.17318,
+        "rotation": 0,
+        "zIndex": 3,
+        "photoIndex": 0
+      },
+      {
+        "cx": 0.58667,
+        "cy": 0.36146,
+        "w": 0.15889,
+        "h": 0.1714,
+        "rotation": 0,
+        "zIndex": 4,
+        "photoIndex": 1
+      },
+      {
+        "cx": 0.41333,
+        "cy": 0.72558,
+        "w": 0.15889,
+        "h": 0.1714,
+        "rotation": 0,
+        "zIndex": 5,
+        "photoIndex": 3
+      },
+      {
+        "cx": 0.41333,
+        "cy": 0.5444,
+        "w": 0.15889,
+        "h": 0.1714,
+        "rotation": 0,
+        "zIndex": 6,
+        "photoIndex": 2
+      },
+      {
+        "cx": 0.41333,
+        "cy": 0.1794,
+        "w": 0.15889,
+        "h": 0.17318,
+        "rotation": 0,
+        "zIndex": 7,
+        "photoIndex": 0
+      },
+      {
+        "cx": 0.41333,
+        "cy": 0.36146,
+        "w": 0.15889,
+        "h": 0.1714,
+        "rotation": 0,
+        "zIndex": 8,
+        "photoIndex": 1
+      }
+    ]
   },
   {
     "id": "red-and-white-modern-fashion-photo-booth-instagram-story",
@@ -174,7 +885,82 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
     "width": 900,
     "height": 1600,
     "category": "story",
-    "defaultGrid": "stack-3"
+    "defaultGrid": "stack-3",
+    "shotCount": 4,
+    "slots": [
+      {
+        "cx": 0.48906,
+        "cy": 0.75686,
+        "w": 0.21657,
+        "h": 0.1643,
+        "rotation": 8.47,
+        "zIndex": 1,
+        "photoIndex": 3
+      },
+      {
+        "cx": 0.53444,
+        "cy": 0.58554,
+        "w": 0.2166,
+        "h": 0.16443,
+        "rotation": 8.47,
+        "zIndex": 2,
+        "photoIndex": 2
+      },
+      {
+        "cx": 0.62516,
+        "cy": 0.243,
+        "w": 0.21657,
+        "h": 0.1643,
+        "rotation": 8.47,
+        "zIndex": 3,
+        "photoIndex": 0
+      },
+      {
+        "cx": 0.57978,
+        "cy": 0.41431,
+        "w": 0.2166,
+        "h": 0.16443,
+        "rotation": 8.47,
+        "zIndex": 4,
+        "photoIndex": 1
+      },
+      {
+        "cx": 0.44132,
+        "cy": 0.75953,
+        "w": 0.21659,
+        "h": 0.1642,
+        "rotation": -4.72,
+        "zIndex": 5,
+        "photoIndex": 3
+      },
+      {
+        "cx": 0.41596,
+        "cy": 0.58693,
+        "w": 0.21659,
+        "h": 0.16448,
+        "rotation": -4.72,
+        "zIndex": 6,
+        "photoIndex": 2
+      },
+      {
+        "cx": 0.36528,
+        "cy": 0.24176,
+        "w": 0.2166,
+        "h": 0.16427,
+        "rotation": -4.72,
+        "zIndex": 7,
+        "photoIndex": 0
+      },
+      {
+        "cx": 0.39061,
+        "cy": 0.41435,
+        "w": 0.2166,
+        "h": 0.16452,
+        "rotation": -4.72,
+        "zIndex": 8,
+        "photoIndex": 1
+      }
+    ]
   },
   {
     "id": "red-photo-booth-photo-strip-video-effect-instagram-story",
@@ -183,7 +969,46 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
     "width": 900,
     "height": 1600,
     "category": "strip",
-    "defaultGrid": "stack-3"
+    "defaultGrid": "stack-3",
+    "shotCount": 4,
+    "slots": [
+      {
+        "cx": 0.5,
+        "cy": 0.19562,
+        "w": 0.45222,
+        "h": 0.18563,
+        "rotation": 0,
+        "zIndex": 2,
+        "photoIndex": 0
+      },
+      {
+        "cx": 0.5,
+        "cy": 0.40125,
+        "w": 0.45222,
+        "h": 0.18688,
+        "rotation": 0,
+        "zIndex": 3,
+        "photoIndex": 1
+      },
+      {
+        "cx": 0.5,
+        "cy": 0.60625,
+        "w": 0.45222,
+        "h": 0.18688,
+        "rotation": 0,
+        "zIndex": 4,
+        "photoIndex": 2
+      },
+      {
+        "cx": 0.5,
+        "cy": 0.81125,
+        "w": 0.45222,
+        "h": 0.18688,
+        "rotation": 0,
+        "zIndex": 5,
+        "photoIndex": 3
+      }
+    ]
   },
   {
     "id": "red-white-and-black-scrapbook-photo-booth-instagram-story",
@@ -192,7 +1017,37 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
     "width": 900,
     "height": 1600,
     "category": "story",
-    "defaultGrid": "stack-3"
+    "defaultGrid": "stack-3",
+    "shotCount": 3,
+    "slots": [
+      {
+        "cx": 0.5,
+        "cy": 0.26625,
+        "w": 0.42556,
+        "h": 0.17438,
+        "rotation": 0,
+        "zIndex": 1,
+        "photoIndex": 0
+      },
+      {
+        "cx": 0.5,
+        "cy": 0.49438,
+        "w": 0.42556,
+        "h": 0.17313,
+        "rotation": 0,
+        "zIndex": 2,
+        "photoIndex": 1
+      },
+      {
+        "cx": 0.5,
+        "cy": 0.72125,
+        "w": 0.42556,
+        "h": 0.17438,
+        "rotation": 0,
+        "zIndex": 3,
+        "photoIndex": 2
+      }
+    ]
   },
   {
     "id": "vintage-aesthetic-christmas-portrait-photo-collage",
@@ -201,7 +1056,64 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
     "width": 900,
     "height": 1350,
     "category": "story",
-    "defaultGrid": "stack-3"
+    "defaultGrid": "stack-3",
+    "shotCount": 6,
+    "slots": [
+      {
+        "cx": 0.74778,
+        "cy": 0.11704,
+        "w": 0.43222,
+        "h": 0.2363,
+        "rotation": 0,
+        "zIndex": 3,
+        "photoIndex": 1
+      },
+      {
+        "cx": 0.74556,
+        "cy": 0.85852,
+        "w": 0.43222,
+        "h": 0.28519,
+        "rotation": 0,
+        "zIndex": 4,
+        "photoIndex": 5
+      },
+      {
+        "cx": 0.26333,
+        "cy": 0.47407,
+        "w": 0.43222,
+        "h": 0.29556,
+        "rotation": 0,
+        "zIndex": 5,
+        "photoIndex": 2
+      },
+      {
+        "cx": 0.74444,
+        "cy": 0.47407,
+        "w": 0.43,
+        "h": 0.29852,
+        "rotation": 0,
+        "zIndex": 9,
+        "photoIndex": 3
+      },
+      {
+        "cx": 0.26111,
+        "cy": 0.11778,
+        "w": 0.43222,
+        "h": 0.23778,
+        "rotation": 0,
+        "zIndex": 10,
+        "photoIndex": 0
+      },
+      {
+        "cx": 0.25889,
+        "cy": 0.85778,
+        "w": 0.43222,
+        "h": 0.28667,
+        "rotation": 0,
+        "zIndex": 11,
+        "photoIndex": 4
+      }
+    ]
   },
   {
     "id": "vintage-aesthetic-film-photo-collage-instagram-post",
@@ -210,7 +1122,118 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
     "width": 900,
     "height": 900,
     "category": "post",
-    "defaultGrid": "grid-2x2"
+    "defaultGrid": "grid-2x2",
+    "shotCount": 6,
+    "slots": [
+      {
+        "cx": 0.37778,
+        "cy": 0.5,
+        "w": 0.26556,
+        "h": 0.38111,
+        "rotation": 0,
+        "zIndex": 4,
+        "photoIndex": 5
+      },
+      {
+        "cx": 0.37778,
+        "cy": 0.85889,
+        "w": 0.26556,
+        "h": 0.28556,
+        "rotation": 0,
+        "zIndex": 5,
+        "photoIndex": 3
+      },
+      {
+        "cx": 0.07778,
+        "cy": 0.5,
+        "w": 0.15889,
+        "h": 0.38111,
+        "rotation": 0,
+        "zIndex": 6,
+        "photoIndex": 4
+      },
+      {
+        "cx": 0.07778,
+        "cy": 0.85889,
+        "w": 0.15889,
+        "h": 0.28556,
+        "rotation": 0,
+        "zIndex": 7,
+        "photoIndex": 2
+      },
+      {
+        "cx": 0.07778,
+        "cy": 0.14111,
+        "w": 0.15889,
+        "h": 0.28556,
+        "rotation": 0,
+        "zIndex": 8,
+        "photoIndex": 0
+      },
+      {
+        "cx": 0.37778,
+        "cy": 0.14111,
+        "w": 0.26556,
+        "h": 0.28556,
+        "rotation": 0,
+        "zIndex": 9,
+        "photoIndex": 1
+      },
+      {
+        "cx": 0.72444,
+        "cy": 0.14111,
+        "w": 0.26556,
+        "h": 0.28556,
+        "rotation": 0,
+        "zIndex": 10,
+        "photoIndex": 2
+      },
+      {
+        "cx": 0.72444,
+        "cy": 0.5,
+        "w": 0.26556,
+        "h": 0.38111,
+        "rotation": 0,
+        "zIndex": 11,
+        "photoIndex": 0
+      },
+      {
+        "cx": 0.72444,
+        "cy": 0.85889,
+        "w": 0.26556,
+        "h": 0.28556,
+        "rotation": 0,
+        "zIndex": 12,
+        "photoIndex": 4
+      },
+      {
+        "cx": 0.97333,
+        "cy": 0.5,
+        "w": 0.05667,
+        "h": 0.38111,
+        "rotation": 0,
+        "zIndex": 13,
+        "photoIndex": 1
+      },
+      {
+        "cx": 0.97333,
+        "cy": 0.85889,
+        "w": 0.05667,
+        "h": 0.28556,
+        "rotation": 0,
+        "zIndex": 14,
+        "photoIndex": 5
+      },
+      {
+        "cx": 0.97333,
+        "cy": 0.14111,
+        "w": 0.05667,
+        "h": 0.28556,
+        "rotation": 0,
+        "zIndex": 15,
+        "photoIndex": 3
+      }
+    ]
   },
   {
     "id": "white-and-black-minimalist-friendship-photo-collage",
@@ -219,7 +1242,73 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
     "width": 900,
     "height": 1350,
     "category": "story",
-    "defaultGrid": "stack-3"
+    "defaultGrid": "stack-3",
+    "shotCount": 6,
+    "slots": [
+      {
+        "cx": 0.50333,
+        "cy": 0.19111,
+        "w": 0.32111,
+        "h": 0.14444,
+        "rotation": 0,
+        "zIndex": 5,
+        "photoIndex": 0
+      },
+      {
+        "cx": 0.83667,
+        "cy": 0.19111,
+        "w": 0.32111,
+        "h": 0.14444,
+        "rotation": 0,
+        "zIndex": 7,
+        "photoIndex": 1
+      },
+      {
+        "cx": 0.16889,
+        "cy": 0.5,
+        "w": 0.32333,
+        "h": 0.14296,
+        "rotation": 0,
+        "zIndex": 8,
+        "photoIndex": 2
+      },
+      {
+        "cx": 0.50111,
+        "cy": 0.5,
+        "w": 0.32556,
+        "h": 0.14296,
+        "rotation": 0,
+        "zIndex": 9,
+        "photoIndex": 3
+      },
+      {
+        "cx": 0.16444,
+        "cy": 0.80963,
+        "w": 0.32333,
+        "h": 0.14296,
+        "rotation": 0,
+        "zIndex": 10,
+        "photoIndex": 5
+      },
+      {
+        "cx": 0.49667,
+        "cy": 0.80963,
+        "w": 0.32111,
+        "h": 0.14296,
+        "rotation": 0,
+        "zIndex": 11,
+        "photoIndex": 0
+      },
+      {
+        "cx": 0.83333,
+        "cy": 0.5,
+        "w": 0.32333,
+        "h": 0.14296,
+        "rotation": 0,
+        "zIndex": 12,
+        "photoIndex": 4
+      }
+    ]
   },
   {
     "id": "white-minimalist-fashion-photo-collage",
@@ -228,6 +1317,45 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
     "width": 900,
     "height": 1350,
     "category": "story",
-    "defaultGrid": "stack-3"
+    "defaultGrid": "stack-3",
+    "shotCount": 4,
+    "slots": [
+      {
+        "cx": 0.5,
+        "cy": 0.17926,
+        "w": 0.33667,
+        "h": 0.2037,
+        "rotation": 0,
+        "zIndex": 3,
+        "photoIndex": 0
+      },
+      {
+        "cx": 0.5,
+        "cy": 0.39259,
+        "w": 0.33667,
+        "h": 0.2037,
+        "rotation": 0,
+        "zIndex": 6,
+        "photoIndex": 1
+      },
+      {
+        "cx": 0.5,
+        "cy": 0.60593,
+        "w": 0.33667,
+        "h": 0.2037,
+        "rotation": 0,
+        "zIndex": 9,
+        "photoIndex": 2
+      },
+      {
+        "cx": 0.5,
+        "cy": 0.82074,
+        "w": 0.33667,
+        "h": 0.2037,
+        "rotation": 0,
+        "zIndex": 12,
+        "photoIndex": 3
+      }
+    ]
   }
 ];

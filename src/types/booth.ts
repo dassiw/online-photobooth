@@ -68,6 +68,7 @@ export interface StripStyleConfig {
   canvaTemplateId: string | null;
   canvaGrid: CanvaOverlayGridId;
   canvaInset: number;
+  showCanvaCaptionOverlay?: boolean;
 }
 
 export interface PartnerState {

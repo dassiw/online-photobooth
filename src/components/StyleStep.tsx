@@ -21,7 +21,6 @@ import {
   stickerToDataUri,
 } from '../data/frames';
 import type {
-  CanvaOverlayGridId,
   CaptionFontId,
   CapturedShot,
   FrameLayoutId,
@@ -39,13 +38,6 @@ interface StyleStepProps {
 }
 
 type StyleTab = 'canva' | 'frame' | 'filter' | 'stickers' | 'caption';
-
-const CANVA_GRID_OPTIONS: { id: CanvaOverlayGridId; label: string }[] = [
-  { id: 'strip-4', label: '4-Cut Strip' },
-  { id: 'stack-3', label: '3-Cut Stack' },
-  { id: 'grid-2x2', label: '2×2 Grid' },
-  { id: 'pair-2', label: '2-Cut Pair' },
-];
 
 export const StyleStep: React.FC<StyleStepProps> = ({
   shots,
@@ -311,53 +303,39 @@ export const StyleStep: React.FC<StyleStepProps> = ({
                   )}
                 </div>
 
-                {style.canvaTemplateId && (
-                  <div className="space-y-3 rounded-2xl border border-[#EAE3DC] bg-[#FAF9F6] p-3.5">
-                    <div>
-                      <span className="block text-[11px] font-bold text-[#7A6F72]">
-                        Photo Arrangement on Template
+                {style.canvaTemplateId && (() => {
+                  const activeTpl = CANVA_TEMPLATES.find((t) => t.id === style.canvaTemplateId);
+                  return (
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#EAE3DC] bg-[#FAF9F6] p-3.5">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F2FC] px-3 py-1 text-[11px] font-bold text-[#3C76B0]">
+                        <Sparkles className="h-3.5 w-3.5" />
+                        <span>
+                          Fits {activeTpl?.shotCount ?? 4}{' '}
+                          {(activeTpl?.shotCount ?? 4) === 1 ? 'photo' : 'photos'} directly
+                          into template frames
+                        </span>
                       </span>
-                      <div className="mt-1.5 grid grid-cols-4 gap-1.5">
-                        {CANVA_GRID_OPTIONS.map((opt) => (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() =>
-                              onChangeStyle((prev) => ({ ...prev, canvaGrid: opt.id }))
-                            }
-                            className={`rounded-xl py-1.5 text-[11px] font-bold transition ${
-                              style.canvaGrid === opt.id
-                                ? 'bg-[#5B9BD5] text-white'
-                                : 'bg-white text-[#7A6F72] ring-1 ring-[#EAE3DC] hover:text-[#2C2627]'
-                            }`}
-                          >
-                            {opt.label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
 
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="text-[11px] font-bold text-[#7A6F72]">
-                        Template Frame Border
-                      </span>
-                      <input
-                        type="range"
-                        min={0.05}
-                        max={0.18}
-                        step={0.01}
-                        value={style.canvaInset}
-                        onChange={(e) =>
+                      <button
+                        type="button"
+                        onClick={() =>
                           onChangeStyle((prev) => ({
                             ...prev,
-                            canvaInset: parseFloat(e.target.value),
+                            showCanvaCaptionOverlay: !prev.showCanvaCaptionOverlay,
                           }))
                         }
-                        className="w-40 accent-[#5B9BD5]"
-                      />
+                        className={`rounded-xl border px-3 py-1.5 text-[11px] font-bold transition ${
+                          style.showCanvaCaptionOverlay
+                            ? 'border-[#D96B84] bg-[#FDE8EE] text-[#D96B84]'
+                            : 'border-[#EAE3DC] bg-white text-[#7A6F72] hover:text-[#2C2627]'
+                        }`}
+                      >
+                        Add Caption &amp; Date Pill Overlay:{' '}
+                        {style.showCanvaCaptionOverlay ? 'ON' : 'OFF'}
+                      </button>
                     </div>
-                  </div>
-                )}
+                  );
+                })()}
 
                 <div className="grid max-h-[360px] grid-cols-3 gap-2.5 overflow-y-auto pr-1">
                   {CANVA_TEMPLATES.map((tpl) => {
@@ -379,7 +357,7 @@ export const StyleStep: React.FC<StyleStepProps> = ({
                             : 'border-[#EAE3DC] bg-[#FAF9F6] hover:border-[#5B9BD5]/60'
                         }`}
                       >
-                        <div className="flex h-28 w-full items-center justify-center overflow-hidden rounded-xl bg-white p-1">
+                        <div className="flex h-28 w-full items-center justify-center overflow-hidden rounded-xl bg-[#EAE2DB] p-1">
                           <img
                             src={tpl.imageUrl}
                             alt={tpl.title}
@@ -387,7 +365,10 @@ export const StyleStep: React.FC<StyleStepProps> = ({
                             className="max-h-full max-w-full rounded-md object-contain"
                           />
                         </div>
-                        <span className="mt-1.5 line-clamp-2 text-[10px] leading-tight font-bold text-[#2C2627]">
+                        <span className="mt-1 inline-block w-fit rounded-full bg-[#FDE8EE] px-1.5 py-0.5 text-[9px] font-bold text-[#D96B84]">
+                          {tpl.shotCount} {tpl.shotCount === 1 ? 'photo' : 'photos'}
+                        </span>
+                        <span className="mt-1 line-clamp-2 text-[10px] leading-tight font-bold text-[#2C2627]">
                           {tpl.title}
                         </span>
                       </button>

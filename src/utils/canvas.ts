@@ -329,91 +329,79 @@ export async function renderPhotoStrip(
     ctx.fillStyle = '#FAF9F6';
     ctx.fillRect(0, 0, w, h);
 
-    try {
-      const bgImg = await loadImageCached(canvaTemplate.imageUrl);
-      ctx.drawImage(bgImg, 0, 0, w, h);
-    } catch {
-      // Fallback to theme background if template fails to load
-      drawThemeBackground(ctx, w, h, style.theme);
-    }
-
-    const grid = getCanvaGridSpec(style.canvaGrid);
-    const inset = style.canvaInset ?? 0.1;
-    const hasFooter = Boolean(style.caption.trim()) || metaParts.length > 0;
-    const padX = w * inset;
-    const padTop = h * (inset * 1.15);
-    const padBottom = h * (inset * 1.2 + (hasFooter ? 0.085 : 0.015));
-    const gap = Math.round(Math.min(w, h) * 0.022);
-
-    const availW = w - padX * 2 - gap * (grid.cols - 1);
-    const availH = h - padTop - padBottom - gap * (grid.rows - 1);
-    const cellW = availW / grid.cols;
-    const cellH = availH / grid.rows;
-    const mattePad = Math.max(6, Math.round(Math.min(cellW, cellH) * 0.032));
-    const cornerRadius = Math.max(10, Math.round(Math.min(cellW, cellH) * 0.05));
-
-    const loadedShotImgs = await Promise.all(
-      Array.from({ length: grid.count }).map(async (_, idx) => {
-        const shot = shots[idx] ?? shots[idx % Math.max(1, shots.length)];
-        if (!shot) return null;
+    // Load user shot images needed by the template slots
+    const loadedByPhotoIdx = new Map<number, HTMLImageElement>();
+    const uniquePhotoIndices = Array.from(
+      new Set(canvaTemplate.slots.map((s) => s.photoIndex)),
+    );
+    await Promise.all(
+      uniquePhotoIndices.map(async (photoIdx) => {
+        const shot =
+          shots[photoIdx] ??
+          (shots.length > 0 ? shots[photoIdx % shots.length] : null);
+        if (!shot) return;
         try {
-          return await loadImageCached(shot.dataUrl);
+          loadedByPhotoIdx.set(photoIdx, await loadImageCached(shot.dataUrl));
         } catch {
-          return null;
+          // Ignore broken shot
         }
       }),
     );
 
-    for (let i = 0; i < grid.count; i++) {
-      const col = i % grid.cols;
-      const row = Math.floor(i / grid.cols);
-      const x = padX + col * (cellW + gap);
-      const y = padTop + row * (cellH + gap);
-
-      // Soft white polaroid frame backing around each photo so it pops over busy templates
-      ctx.save();
-      ctx.shadowColor = 'rgba(44, 38, 39, 0.18)';
-      ctx.shadowBlur = 16;
-      ctx.shadowOffsetY = 5;
-      ctx.fillStyle = '#FFFFFF';
-      drawRoundedRectPath(ctx, x, y, cellW, cellH, cornerRadius);
-      ctx.fill();
-      ctx.restore();
-
-      const innerX = x + mattePad;
-      const innerY = y + mattePad;
-      const innerW = cellW - mattePad * 2;
-      const innerH = cellH - mattePad * 2;
+    // 1. Draw each user photo into its exact native Canva slot (in zIndex order)
+    for (const slot of canvaTemplate.slots) {
+      const px = slot.cx * w;
+      const py = slot.cy * h;
+      const sw = slot.w * w;
+      const sh = slot.h * h;
 
       ctx.save();
-      drawRoundedRectPath(ctx, innerX, innerY, innerW, innerH, Math.max(6, cornerRadius - 4));
+      ctx.translate(px, py);
+      ctx.rotate((slot.rotation * Math.PI) / 180);
+      ctx.beginPath();
+      ctx.rect(-sw / 2, -sh / 2, sw, sh);
       ctx.clip();
 
-      const img = loadedShotImgs[i];
+      const img = loadedByPhotoIdx.get(slot.photoIndex);
       if (img) {
         ctx.filter = filterSpec.cssFilter;
-        drawCoverImage(ctx, img, innerX, innerY, innerW, innerH);
+        drawCoverImage(ctx, img, -sw / 2, -sh / 2, sw, sh);
         ctx.filter = 'none';
       } else {
-        ctx.fillStyle = '#F3ECE6';
-        ctx.fillRect(innerX, innerY, innerW, innerH);
+        ctx.fillStyle = '#EFE8E2';
+        ctx.fillRect(-sw / 2, -sh / 2, sw, sh);
         ctx.fillStyle = '#8B7E81';
-        ctx.font = '700 24px "Quicksand", sans-serif';
+        const fontSize = Math.max(14, Math.min(28, Math.round(Math.min(sw, sh) * 0.14)));
+        ctx.font = `700 ${fontSize}px "Quicksand", sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(`Shot ${i + 1}`, innerX + innerW / 2, innerY + innerH / 2);
+        ctx.fillText(`Shot ${slot.photoIndex + 1}`, 0, 0);
       }
       ctx.restore();
     }
+
+    // 2. Draw the transparent Canva cutout PNG ON TOP so real borders, film sprockets,
+    //    stickers, shadows, and text frame the user's photos cleanly
+    try {
+      const overlayImg = await loadImageCached(canvaTemplate.imageUrl);
+      ctx.drawImage(overlayImg, 0, 0, w, h);
+    } catch {
+      // If cutout fails to load, keep user photos visible
+    }
+
+    // 3. Optional caption & date pill overlay (off by default for Canva templates)
+    const showOverlay = Boolean(style.showCanvaCaptionOverlay);
+    const hasFooter =
+      showOverlay && (Boolean(style.caption.trim()) || metaParts.length > 0);
 
     if (hasFooter) {
       const pillW = Math.min(w - 64, Math.max(w * 0.64, 360));
       const pillH = style.caption.trim() && metaParts.length > 0 ? 78 : 48;
       const pillX = (w - pillW) / 2;
-      const pillY = h - padBottom + (padBottom - pillH) * 0.45;
+      const pillY = h - pillH - Math.round(h * 0.035);
 
       ctx.save();
-      ctx.fillStyle = 'rgba(255, 253, 249, 0.88)';
+      ctx.fillStyle = 'rgba(255, 253, 249, 0.9)';
       drawRoundedRectPath(ctx, pillX, pillY, pillW, pillH, 24);
       ctx.fill();
       ctx.strokeStyle = 'rgba(44, 38, 39, 0.08)';
@@ -446,7 +434,7 @@ export async function renderPhotoStrip(
       ctx.restore();
     }
 
-    // Draw placed stickers on top
+    // 4. Draw user-placed stickers on top
     for (const placed of style.stickers) {
       const def = STICKERS.find((s) => s.id === placed.stickerId);
       if (!def) continue;

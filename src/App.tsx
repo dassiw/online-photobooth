@@ -7,6 +7,7 @@ import { PickStep } from './components/PickStep';
 import { ProgressHeader } from './components/ProgressHeader';
 import { ShootStep } from './components/ShootStep';
 import { StyleStep } from './components/StyleStep';
+import { CANVA_TEMPLATES } from './data/canvaTemplates';
 import { FRAME_LAYOUTS } from './data/frames';
 import {
   getPosesForPack,
@@ -38,6 +39,7 @@ const DEFAULT_STYLE: StripStyleConfig = {
   canvaTemplateId: null,
   canvaGrid: 'strip-4',
   canvaInset: 0.1,
+  showCanvaCaptionOverlay: false,
 };
 
 function resolveSlotPoses(ids: string[], fallbackPack: PosePack): PosePrompt[] {
@@ -317,20 +319,29 @@ export function App() {
   );
 
   const layout = FRAME_LAYOUTS[layoutId];
+  const activeCanvaTemplate = useMemo(
+    () =>
+      stripStyle.canvaTemplateId
+        ? CANVA_TEMPLATES.find((t) => t.id === stripStyle.canvaTemplateId) ?? null
+        : null,
+    [stripStyle.canvaTemplateId],
+  );
+  const requiredShotCount = activeCanvaTemplate
+    ? activeCanvaTemplate.shotCount
+    : layout.pickCount;
 
   const computeInitialPickedSlots = useCallback(
-    (targetLayoutId: FrameLayoutId, currentShots: (CapturedShot | null)[]) => {
-      const need = FRAME_LAYOUTS[targetLayoutId].pickCount;
+    (needCount: number, currentShots: (CapturedShot | null)[]) => {
       const available = currentShots
         .map((s, idx) => (s ? idx : -1))
         .filter((idx) => idx !== -1);
-      return available.slice(0, need);
+      return available.slice(0, needCount);
     },
     [],
   );
 
   const handleProceedToPick = () => {
-    const picked = computeInitialPickedSlots(layoutId, shots);
+    const picked = computeInitialPickedSlots(requiredShotCount, shots);
     setSelectedSlotIndices(picked);
     sendToPartner({ type: 'sync_pick', selectedSlotIndices: picked });
     navigateBooth(true, 'pick');
@@ -341,7 +352,7 @@ export function App() {
     setSelectedSlotIndices((prev) => {
       const next = prev.includes(slotIndex)
         ? prev.filter((i) => i !== slotIndex)
-        : prev.length >= layout.pickCount
+        : prev.length >= requiredShotCount
           ? [...prev.slice(1), slotIndex]
           : [...prev, slotIndex];
       sendToPartner({ type: 'sync_pick', selectedSlotIndices: next });
@@ -355,7 +366,7 @@ export function App() {
       .map((s, idx) => (s ? idx : -1))
       .filter((idx) => idx !== -1);
     const shuffled = [...available].sort(() => Math.random() - 0.5);
-    const next = shuffled.slice(0, layout.pickCount);
+    const next = shuffled.slice(0, requiredShotCount);
     setSelectedSlotIndices(next);
     sendToPartner({ type: 'sync_pick', selectedSlotIndices: next });
   };
@@ -390,7 +401,7 @@ export function App() {
 
   const handleSelectStep = (target: StepId) => {
     if (target === 'pick' && selectedSlotIndices.length === 0) {
-      const picked = computeInitialPickedSlots(layoutId, shots);
+      const picked = computeInitialPickedSlots(requiredShotCount, shots);
       setSelectedSlotIndices(picked);
       sendToPartner({ type: 'sync_pick', selectedSlotIndices: picked });
     }
@@ -488,7 +499,11 @@ export function App() {
                 }}
                 onSelectCanvaTemplate={(tpl) => {
                   const mappedLayout: FrameLayoutId =
-                    tpl.defaultGrid === 'pair-2' ? 'polaroid-2' : 'strip-4';
+                    tpl.shotCount <= 2
+                      ? 'polaroid-2'
+                      : tpl.shotCount >= 5
+                        ? 'grid-6'
+                        : 'strip-4';
                   setLayoutId(mappedLayout);
                   setStripStyle((prev) => ({
                     ...prev,
@@ -538,7 +553,7 @@ export function App() {
                 }}
                 incomingCountdownTrigger={incomingCountdown}
                 muted={muted}
-                requiredCount={layout.pickCount}
+                requiredCount={requiredShotCount}
                 onProceedToPick={handleProceedToPick}
               />
             )}
@@ -547,6 +562,9 @@ export function App() {
               <PickStep
                 shots={shots}
                 layoutId={layoutId}
+                pickCount={requiredShotCount}
+                activeCanvaTemplate={activeCanvaTemplate}
+                stripStyle={stripStyle}
                 selectedSlotIndices={selectedSlotIndices}
                 onToggleSlotSelection={handleToggleSlotSelection}
                 onAutoPick={handleAutoPick}
