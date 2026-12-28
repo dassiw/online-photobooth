@@ -295,12 +295,29 @@ function drawThemeBackground(
   };
 }
 
+const renderSeqMap = new WeakMap<HTMLCanvasElement, number>();
+
 export async function renderPhotoStrip(
-  canvas: HTMLCanvasElement,
+  targetCanvas: HTMLCanvasElement,
   shots: CapturedShot[],
   layoutId: FrameLayoutId,
   style: StripStyleConfig,
 ): Promise<void> {
+  const seq = (renderSeqMap.get(targetCanvas) ?? 0) + 1;
+  renderSeqMap.set(targetCanvas, seq);
+
+  const canvas = document.createElement('canvas');
+  const commitBuffer = () => {
+    if (renderSeqMap.get(targetCanvas) !== seq) return;
+    targetCanvas.width = canvas.width;
+    targetCanvas.height = canvas.height;
+    const targetCtx = targetCanvas.getContext('2d');
+    if (targetCtx) {
+      targetCtx.clearRect(0, 0, targetCanvas.width, targetCanvas.height);
+      targetCtx.drawImage(canvas, 0, 0);
+    }
+  };
+
   const canvaTemplate = style.canvaTemplateId
     ? CANVA_TEMPLATES.find((t) => t.id === style.canvaTemplateId) ?? null
     : null;
@@ -454,6 +471,7 @@ export async function renderPhotoStrip(
         // Skip broken sticker silently
       }
     }
+    commitBuffer();
     return;
   }
 
@@ -582,6 +600,7 @@ export async function renderPhotoStrip(
       // Skip broken sticker silently
     }
   }
+  commitBuffer();
 }
 
 export async function exportStripPng(

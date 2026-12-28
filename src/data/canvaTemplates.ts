@@ -29,7 +29,7 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
   {
     "id": "beige-and-blue-scrapbook-photo-booth-instagram-story",
     "title": "Beige and Blue Scrapbook Photo Booth Instagram Story",
-    "imageUrl": "/canva-templates/beige-and-blue-scrapbook-photo-booth-instagram-story.png",
+    "imageUrl": "/canva-templates/beige-and-blue-scrapbook-photo-booth-instagram-story.png?v=2",
     "width": 900,
     "height": 1600,
     "category": "story",
@@ -95,7 +95,7 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
   {
     "id": "beige-and-blue-vintage-photo-booth-instagram-post",
     "title": "Beige and Blue Vintage Photo Booth Instagram Post",
-    "imageUrl": "/canva-templates/beige-and-blue-vintage-photo-booth-instagram-post.png",
+    "imageUrl": "/canva-templates/beige-and-blue-vintage-photo-booth-instagram-post.png?v=2",
     "width": 900,
     "height": 1125,
     "category": "post",
@@ -143,7 +143,7 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
   {
     "id": "beige-and-white-aesthetic-flower-girl-friends-photobox-photo-strip",
     "title": "Beige and White Aesthetic Flower Girl Friends Photobox Photo Strip",
-    "imageUrl": "/canva-templates/beige-and-white-aesthetic-flower-girl-friends-photobox-photo-strip.png",
+    "imageUrl": "/canva-templates/beige-and-white-aesthetic-flower-girl-friends-photobox-photo-strip.png?v=2",
     "width": 600,
     "height": 1800,
     "category": "strip",
@@ -191,7 +191,7 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
   {
     "id": "beige-vintage-romantic-couple-photo-collage-phone-wallpaper",
     "title": "Beige Vintage Romantic Couple Photo Collage Phone Wallpaper",
-    "imageUrl": "/canva-templates/beige-vintage-romantic-couple-photo-collage-phone-wallpaper.png",
+    "imageUrl": "/canva-templates/beige-vintage-romantic-couple-photo-collage-phone-wallpaper.png?v=2",
     "width": 900,
     "height": 1600,
     "category": "story",
@@ -230,7 +230,7 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
   {
     "id": "black-and-white-minimalist-portrait-photo-booth-your-story",
     "title": "Black and White Minimalist Portrait Photo Booth Your Story",
-    "imageUrl": "/canva-templates/black-and-white-minimalist-portrait-photo-booth-your-story.png",
+    "imageUrl": "/canva-templates/black-and-white-minimalist-portrait-photo-booth-your-story.png?v=2",
     "width": 900,
     "height": 1600,
     "category": "story",
@@ -314,7 +314,7 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
   {
     "id": "black-and-white-photo-booth-strip-couple-instagram-post",
     "title": "Black and White Photo Booth Strip Couple Instagram Post",
-    "imageUrl": "/canva-templates/black-and-white-photo-booth-strip-couple-instagram-post.png",
+    "imageUrl": "/canva-templates/black-and-white-photo-booth-strip-couple-instagram-post.png?v=2",
     "width": 900,
     "height": 1125,
     "category": "strip",
@@ -362,7 +362,7 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
   {
     "id": "brown-and-white-minimalist-polka-dot-photo-booth-strip-instagram-story",
     "title": "Brown and White Minimalist Polka Dot Photo Booth Strip Instagram Story",
-    "imageUrl": "/canva-templates/brown-and-white-minimalist-polka-dot-photo-booth-strip-instagram-story.png",
+    "imageUrl": "/canva-templates/brown-and-white-minimalist-polka-dot-photo-booth-strip-instagram-story.png?v=2",
     "width": 900,
     "height": 1600,
     "category": "strip",
@@ -410,7 +410,7 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
   {
     "id": "dark-blue-and-white-elegant-festive-grand-opening-photo-studio-photostrip",
     "title": "Dark Blue and White Elegant Festive Grand Opening Photo Studio Photostrip",
-    "imageUrl": "/canva-templates/dark-blue-and-white-elegant-festive-grand-opening-photo-studio-photostrip.png",
+    "imageUrl": "/canva-templates/dark-blue-and-white-elegant-festive-grand-opening-photo-studio-photostrip.png?v=2",
     "width": 600,
     "height": 1800,
     "category": "strip",
@@ -458,7 +458,7 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
   {
     "id": "dark-red-and-white-playful-photo-collage-bookmark",
     "title": "Dark Red and White Playful Photo Collage Bookmark",
-    "imageUrl": "/canva-templates/dark-red-and-white-playful-photo-collage-bookmark.png",
+    "imageUrl": "/canva-templates/dark-red-and-white-playful-photo-collage-bookmark.png?v=2",
     "width": 600,
     "height": 1800,
     "category": "strip",
@@ -506,7 +506,7 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
   {
     "id": "grey-minimalist-aesthetic-photo-collage-instagram-story",
     "title": "Grey Minimalist Aesthetic Photo Collage Instagram Story",
-    "imageUrl": "/canva-templates/grey-minimalist-aesthetic-photo-collage-instagram-story.png",
+    "imageUrl": "/canva-templates/grey-minimalist-aesthetic-photo-collage-instagram-story.png?v=2",
     "width": 900,
     "height": 1600,
     "category": "story",
@@ -545,7 +545,7 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
   {
     "id": "maroon-beige-and-cream-vintage-photo-booth-instagram-story",
     "title": "Maroon Beige and Cream Vintage Photo Booth Instagram Story",
-    "imageUrl": "/canva-templates/maroon-beige-and-cream-vintage-photo-booth-instagram-story.png",
+    "imageUrl": "/canva-templates/maroon-beige-and-cream-vintage-photo-booth-instagram-story.png?v=2",
     "width": 900,
     "height": 1600,
     "category": "story",
@@ -593,7 +593,7 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
   {
     "id": "maroon-rose-gold-and-white-elegant-photo-booth-strip-collage-instagram-story",
     "title": "Maroon Rose Gold And White Elegant Photo Booth Strip Collage Instagram Story",
-    "imageUrl": "/canva-templates/maroon-rose-gold-and-white-elegant-photo-booth-strip-collage-instagram-story.png",
+    "imageUrl": "/canva-templates/maroon-rose-gold-and-white-elegant-photo-booth-strip-collage-instagram-story.png?v=2",
     "width": 900,
     "height": 1600,
     "category": "strip",
@@ -641,7 +641,7 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
   {
     "id": "maroon-white-and-monochrome-retro-polka-dot-photo-booth-strip-instagram-story",
     "title": "Maroon White and Monochrome Retro Polka Dot Photo Booth Strip Instagram Story",
-    "imageUrl": "/canva-templates/maroon-white-and-monochrome-retro-polka-dot-photo-booth-strip-instagram-story.png",
+    "imageUrl": "/canva-templates/maroon-white-and-monochrome-retro-polka-dot-photo-booth-strip-instagram-story.png?v=2",
     "width": 900,
     "height": 1600,
     "category": "strip",
@@ -689,7 +689,7 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
   {
     "id": "monochrome-modern-photo-booth-portrait-instagram-post",
     "title": "Monochrome Modern Photo Booth Portrait Instagram Post",
-    "imageUrl": "/canva-templates/monochrome-modern-photo-booth-portrait-instagram-post.png",
+    "imageUrl": "/canva-templates/monochrome-modern-photo-booth-portrait-instagram-post.png?v=2",
     "width": 900,
     "height": 1125,
     "category": "post",
@@ -737,7 +737,7 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
   {
     "id": "photo-booth-print-effect-portrait-photo-instagram-post",
     "title": "Photo Booth Print Effect Portrait Photo Instagram Post",
-    "imageUrl": "/canva-templates/photo-booth-print-effect-portrait-photo-instagram-post.png",
+    "imageUrl": "/canva-templates/photo-booth-print-effect-portrait-photo-instagram-post.png?v=2",
     "width": 900,
     "height": 1125,
     "category": "post",
@@ -758,7 +758,7 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
   {
     "id": "pink-retro-minimalist-photo-booth-save-the-date-wedding-invitation",
     "title": "Pink Retro Minimalist Photo Booth Save the Date Wedding Invitation",
-    "imageUrl": "/canva-templates/pink-retro-minimalist-photo-booth-save-the-date-wedding-invitation.png",
+    "imageUrl": "/canva-templates/pink-retro-minimalist-photo-booth-save-the-date-wedding-invitation.png?v=2",
     "width": 900,
     "height": 1267,
     "category": "post",
@@ -797,7 +797,7 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
   {
     "id": "purple-and-beige-playful-birthday-photo-booth-instagram-post",
     "title": "Purple and Beige Playful Birthday Photo Booth Instagram Post",
-    "imageUrl": "/canva-templates/purple-and-beige-playful-birthday-photo-booth-instagram-post.png",
+    "imageUrl": "/canva-templates/purple-and-beige-playful-birthday-photo-booth-instagram-post.png?v=2",
     "width": 900,
     "height": 1125,
     "category": "post",
@@ -881,7 +881,7 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
   {
     "id": "red-and-white-modern-fashion-photo-booth-instagram-story",
     "title": "Red and White Modern Fashion Photo Booth Instagram Story",
-    "imageUrl": "/canva-templates/red-and-white-modern-fashion-photo-booth-instagram-story.png",
+    "imageUrl": "/canva-templates/red-and-white-modern-fashion-photo-booth-instagram-story.png?v=2",
     "width": 900,
     "height": 1600,
     "category": "story",
@@ -965,7 +965,7 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
   {
     "id": "red-photo-booth-photo-strip-video-effect-instagram-story",
     "title": "Red Photo Booth Photo Strip Video Effect Instagram Story",
-    "imageUrl": "/canva-templates/red-photo-booth-photo-strip-video-effect-instagram-story.png",
+    "imageUrl": "/canva-templates/red-photo-booth-photo-strip-video-effect-instagram-story.png?v=2",
     "width": 900,
     "height": 1600,
     "category": "strip",
@@ -1013,7 +1013,7 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
   {
     "id": "red-white-and-black-scrapbook-photo-booth-instagram-story",
     "title": "Red White and Black Scrapbook Photo Booth Instagram Story",
-    "imageUrl": "/canva-templates/red-white-and-black-scrapbook-photo-booth-instagram-story.png",
+    "imageUrl": "/canva-templates/red-white-and-black-scrapbook-photo-booth-instagram-story.png?v=2",
     "width": 900,
     "height": 1600,
     "category": "story",
@@ -1052,7 +1052,7 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
   {
     "id": "vintage-aesthetic-christmas-portrait-photo-collage",
     "title": "Vintage Aesthetic Christmas Portrait Photo Collage",
-    "imageUrl": "/canva-templates/vintage-aesthetic-christmas-portrait-photo-collage.png",
+    "imageUrl": "/canva-templates/vintage-aesthetic-christmas-portrait-photo-collage.png?v=2",
     "width": 900,
     "height": 1350,
     "category": "story",
@@ -1118,7 +1118,7 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
   {
     "id": "vintage-aesthetic-film-photo-collage-instagram-post",
     "title": "Vintage Aesthetic Film Photo Collage Instagram Post",
-    "imageUrl": "/canva-templates/vintage-aesthetic-film-photo-collage-instagram-post.png",
+    "imageUrl": "/canva-templates/vintage-aesthetic-film-photo-collage-instagram-post.png?v=2",
     "width": 900,
     "height": 900,
     "category": "post",
@@ -1238,7 +1238,7 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
   {
     "id": "white-and-black-minimalist-friendship-photo-collage",
     "title": "White and Black Minimalist Friendship Photo Collage",
-    "imageUrl": "/canva-templates/white-and-black-minimalist-friendship-photo-collage.png",
+    "imageUrl": "/canva-templates/white-and-black-minimalist-friendship-photo-collage.png?v=2",
     "width": 900,
     "height": 1350,
     "category": "story",
@@ -1313,7 +1313,7 @@ export const CANVA_TEMPLATES: CanvaTemplateSpec[] = [
   {
     "id": "white-minimalist-fashion-photo-collage",
     "title": "White Minimalist Fashion Photo Collage",
-    "imageUrl": "/canva-templates/white-minimalist-fashion-photo-collage.png",
+    "imageUrl": "/canva-templates/white-minimalist-fashion-photo-collage.png?v=2",
     "width": 900,
     "height": 1350,
     "category": "story",

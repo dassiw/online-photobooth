@@ -455,7 +455,7 @@ async function main() {
     specs.push({
       id: slug,
       title: toTitle(filename),
-      imageUrl: `/canva-templates/${outFile}`,
+      imageUrl: `/canva-templates/${outFile}?v=2`,
       width,
       height,
       category,
